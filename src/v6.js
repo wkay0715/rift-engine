@@ -174,9 +174,9 @@ function judgmentAttack(){
 }
 function nullwardenAttack(){
  const hard=b.phase>=2,i=b.seq++%4
- if(i===0){b.riftPulse=1.15;notice('虚空环收缩    /    冲刺穿环或离开中心',1.8);sound('charge',.9,.42);b.next=2.1;return}
- if(i===1){for(const n of b.nodes)if(n.alive)warnLane('rift',n.x,n.y,(i%2)*PI/2,1.0,22);notice('裂隙切线    /    节点周围出现安全空隙',1.7);b.next=2.3;return}
- if(i===2){b.mirrors=[{x:b.x-180,y:b.y-80,life:3.2},{x:b.x+180,y:b.y+80,life:3.2}];notice('镜像分身    /    反击清除虚影',1.7);b.next=3.1;return}
+ if(i===0){b.riftPulse=1.15;notice('虚空环收缩    /    紫色环：冲刺穿过或离开中心',2.2);sound('charge',.9,.42);b.next=2.1;return}
+ if(i===1){for(const n of b.nodes)if(n.alive)warnLane('rift',n.x,n.y,(i%2)*PI/2,1.0,22);notice('裂隙切线    /    锚点周围是安全空隙',2.2);b.next=2.3;return}
+ if(i===2){b.mirrors=[{x:b.x-180,y:b.y-80,life:3.2},{x:b.x+180,y:b.y+80,life:3.2}];notice('镜像分身    /    反击清除虚影    /    注意本体核心',2.2);b.next=3.1;return}
  for(let j=0;j<(hard?10:7);j++)red(b.x,b.y,j*TAU/(hard?10:7)+b.travel*.3,220,.8)
  b.next=1.5;pop(b.x,b.y,72,'violet')
 }
@@ -292,6 +292,7 @@ function newBossHUD(){
   txt('护盾  '+Math.ceil(b.shield),1025,84,16,'#b1faff','left')
  }else txt('护盾已碎     /     '+(b.phase===2?'交叉炮列':'巡航炮列'),800,87,16,'#ece2ff')
 }
+
 
 
 

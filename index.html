@@ -7,9 +7,9 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#050609;overflow:hidden}
 body{display:grid;place-items:center;color:#def;font:600 16px 'Microsoft YaHei',sans-serif}
 #game{display:block;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);touch-action:none;user-select:none;outline:0}
-#loading{position:absolute;letter-spacing:.4em;color:#c5ecff}
+#loading{position:absolute;letter-spacing:.4em;color:#c5ecff;text-align:center;max-width:90vw}\n@media (max-width:700px){body{font-size:12px}#game{width:100vw;height:56.25vw;max-height:100vh}#loading{letter-spacing:.18em;font-size:12px}}\n@media (max-aspect-ratio:3/4){#game{width:100vw;height:auto;max-height:100vh}}
 </style></head><body>
-<canvas id="game" width="1600" height="900" tabindex="0" aria-label="裂隙引擎。1、2 选择机甲，回车出击，G 进入车库，V 继续存档，B、3、4 直达第二至第四关，WASD 或方向键移动，空格冲刺吸弹，E 键反击，1、2、3 选择改装，Esc 暂停。"></canvas><div id="loading">正在启动引擎</div>
+<canvas id="game" width="1600" height="900" tabindex="0" aria-label="裂隙引擎 V7 最终版。1、2 选择机甲，回车出击，G 进入车库，V 继续存档，B、3、4 直达第二至第四关，WASD 或方向键移动，空格冲刺吸弹，E 键反击，1、2、3 选择改装，Esc 暂停。"></canvas><div id="loading">正在启动引擎</div>
 <script>
 "use strict";
 const floorImg = new Image();
@@ -2505,9 +2505,9 @@ function judgmentAttack(){
 }
 function nullwardenAttack(){
  const hard=b.phase>=2,i=b.seq++%4
- if(i===0){b.riftPulse=1.15;notice('虚空环收缩    /    冲刺穿环或离开中心',1.8);sound('charge',.9,.42);b.next=2.1;return}
- if(i===1){for(const n of b.nodes)if(n.alive)warnLane('rift',n.x,n.y,(i%2)*PI/2,1.0,22);notice('裂隙切线    /    节点周围出现安全空隙',1.7);b.next=2.3;return}
- if(i===2){b.mirrors=[{x:b.x-180,y:b.y-80,life:3.2},{x:b.x+180,y:b.y+80,life:3.2}];notice('镜像分身    /    反击清除虚影',1.7);b.next=3.1;return}
+ if(i===0){b.riftPulse=1.15;notice('虚空环收缩    /    紫色环：冲刺穿过或离开中心',2.2);sound('charge',.9,.42);b.next=2.1;return}
+ if(i===1){for(const n of b.nodes)if(n.alive)warnLane('rift',n.x,n.y,(i%2)*PI/2,1.0,22);notice('裂隙切线    /    锚点周围是安全空隙',2.2);b.next=2.3;return}
+ if(i===2){b.mirrors=[{x:b.x-180,y:b.y-80,life:3.2},{x:b.x+180,y:b.y+80,life:3.2}];notice('镜像分身    /    反击清除虚影    /    注意本体核心',2.2);b.next=3.1;return}
  for(let j=0;j<(hard?10:7);j++)red(b.x,b.y,j*TAU/(hard?10:7)+b.travel*.3,220,.8)
  b.next=1.5;pop(b.x,b.y,72,'violet')
 }
@@ -2623,6 +2623,7 @@ function newBossHUD(){
   txt('护盾  '+Math.ceil(b.shield),1025,84,16,'#b1faff','left')
  }else txt('护盾已碎     /     '+(b.phase===2?'交叉炮列':'巡航炮列'),800,87,16,'#ece2ff')
 }
+
 
 
 
@@ -3333,4 +3334,5 @@ Promise.all([floorImg.decode(),iceImg.decode()]).then(()=>{createModels();makeIc
 
 </script>
 </body></html>
+
 
