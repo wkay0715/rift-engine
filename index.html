@@ -2139,7 +2139,7 @@ function buildHUD(){
 const BAYS=[{x:97,w:682},{x:821,w:682}]
 const launchButtons=[
  [2,98,687,454,76],[3,586,687,284,76],[6,904,687,284,76],[7,1222,687,270,76],
- [4,1240,65,250,66],[5,956,65,249,66],[8,744,65,183,66]
+ [4,1240,65,250,66],[5,956,65,249,66],[8,744,65,183,66],[9,1222,65,270,66]
 ]
 function hangarAt(x,y){
  if(y>=206&&y<642)return BAYS.findIndex(r=>x>r.x&&x<r.x+r.w)
@@ -2158,14 +2158,14 @@ function hangar(){
   poly('M-6 -15L388 -59 148 -25Z','#070e19',null)
   poly('M36 -20L377 -59 213 -38Z',cyan,null)
  })
- txt('V7   /   四 境 远 征',506,115,22,cyan,'left')
+ txt('V7   /   五 境 远 征',506,115,22,cyan,'left')
  const tint=S.rig?purple:cyan
  const checkpoint=profile.campaign||profile.practice
  for(const [id,x,y,w,h] of launchButtons){
   const active=over===id,disabled=id===5&&!checkpoint||id===8&&(!profile.campaign||!profile.practice)
   if(id===8&&disabled)continue
-  const labels={2:'ENTER     连续出击    01 → 04',3:'B    冰封空间站',6:'3    废土机械城',7:'4    深空舰队',4:'G    机甲车库',5:checkpoint?'V    继续  0'+checkpoint.level+' 关':'V    暂无续关',8:'N   挑战 0'+profile.practice?.level}
-  const color=disabled?'#607188':id===2?tint:id===6?'#ffc583':id===7?'#d5afff':id===4?'#e7f8ff':cyan
+  const labels={2:'ENTER     连续出击    01 → 05',3:'B    冰封空间站',6:'3    废土机械城',7:'4    深空舰队',9:'5    裂隙坟场',4:'G    机甲车库',5:checkpoint?'V    继续  0'+checkpoint.level+' 关':'V    暂无续关',8:'N   挑战 0'+profile.practice?.level}
+  const color=disabled?'#607188':id===2?tint:id===6?'#ffc583':id===7?'#d5afff':id===9?'#d58cff':id===4?'#e7f8ff':cyan
   slant(x,y,w,h,id===2?(active?'white':tint):active&&!disabled?'#22425d':'#0b1726ec',color,14)
   if(id===2){c.fillStyle=ink;c.textAlign='center';c.font='900 24px '+uiFont;c.fillText(labels[id],x+w/2+7,y+47)}
   else txt(labels[id],x+w/2+7,y+h/2+8,22,color)
@@ -2241,6 +2241,7 @@ function summaryUI(){
  }
  if(clear)txt('主菜单按 V 可从下一关开始',800,850,17,'#b9cce2')
 }
+
 
 
 
@@ -3332,6 +3333,7 @@ function frame(time){
 loadProfile()
 reset('title',profile.selectedRig)
 Promise.all([floorImg.decode(),iceImg.decode()]).then(()=>{createModels();makeIceArt();document.querySelector('#loading').remove();requestAnimationFrame(frame)})
+
 
 
 

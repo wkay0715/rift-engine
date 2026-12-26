@@ -101,3 +101,4 @@ reset('title',profile.selectedRig)
 Promise.all([floorImg.decode(),iceImg.decode()]).then(()=>{createModels();makeIceArt();document.querySelector('#loading').remove();requestAnimationFrame(frame)})
 
 
+
