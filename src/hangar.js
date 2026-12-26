@@ -20,7 +20,7 @@ function hangar(){
   poly('M-6 -15L388 -59 148 -25Z','#070e19',null)
   poly('M36 -20L377 -59 213 -38Z',cyan,null)
  })
- txt('V6   /   四 境 远 征',506,115,22,cyan,'left')
+ txt('V7   /   四 境 远 征',506,115,22,cyan,'left')
  const tint=S.rig?purple:cyan
  const checkpoint=profile.campaign||profile.practice
  for(const [id,x,y,w,h] of launchButtons){
@@ -76,9 +76,9 @@ function summaryUI(){
  const paused=S.mode==='pause',won=S.mode==='won',clear=S.mode==='clear',lost=S.mode==='lost'
  const stage=STAGES[S.level],full=won&&!S.shortRun,f=lost?'#ffa677':paused?'#ccddef':stage.color
  c.fillStyle=grad(0,0,0,H,'#020813e8','#060b17cf','#020712f3');c.fillRect(0,0,W,H)
- txt((S.shortRun?'单关挑战':'四境远征')+'      /      0'+S.level+'   '+stage.name+'     ·     '+pilotName(),800,91,22,f)
+ txt((S.shortRun?'单关挑战':'五境远征')+'      /      0'+S.level+'   '+stage.name+'     ·     '+pilotName(),800,91,22,f)
  txt(paused?'战 斗 暂 停':lost?'机 甲 损 毁':full?'四 境 制 霸':stage.boss+'  已击破',800,194,69)
- const sub=paused?'恢复后继续当前进度':lost?'重试从本关起点出发':clear?'下一站   /   '+STAGES[S.level+1].name+'      装甲与冲刺补满，两项改装保留':full?'四位首领已击破    /    全战役统计':'单关挑战完成'
+ const sub=paused?'恢复后继续当前进度':lost?'重试从本关起点出发':clear?'下一站   /   '+STAGES[S.level+1].name+'      装甲与冲刺补满，两项改装保留':full?'五位首领已击破    /    全战役统计':'单关挑战完成'
  txt(sub,800,243,22,f)
  for(let i=1;i<=4;i++){
   const x=255+(i-1)*278,r=S.records.find(r=>r.level===i),a=STAGES[i],active=i===S.level
@@ -90,7 +90,7 @@ function summaryUI(){
  const n=k=>full?sum(k):S[k]
  const stats=[['用时',timeText(full?sum('elapsed'):paused?S.elapsed:S.finalTime)],['吸弹',n('absorbed')],['完美闪避',n('perfects')],['反击',n('beams')]]
  if(full)stats.push(['冰矛反弹',sum('returned')])
- else stats.push([['','月甲击破','冰矛反弹','节段击破','护盾击破'][S.level],S.level===2?S.returned:S.level===4?(b?.cracked?1:0):b?.broken||0])
+ else stats.push([['','月甲击破','冰矛反弹','节段击破','护盾击破'][S.level],S.level===2?S.returned:S.level===5?(b?.cracked?1:0):b?.broken||0])
  stats.forEach(([a,v],i)=>{txt(a,356+i*222,418,18,'#afc4db');txt(String(v),356+i*222,462,32)})
  const mounted=loadout.flatMap((m,i)=>S.mods[i]?[m.name+'  '+m.brief(S.mods[i])]:[])
  txt(mounted.join('     /     ')||'本局尚未装配改装',800,514,19,'#deeafa')
@@ -103,3 +103,5 @@ function summaryUI(){
  }
  if(clear)txt('主菜单按 V 可从下一关开始',800,850,17,'#b9cce2')
 }
+
+

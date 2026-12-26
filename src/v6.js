@@ -1,8 +1,8 @@
 // Stage-specific actors. Input, bullets, missiles and hit tests are shared across the campaign.
 function v6NewBoss(level){
- const crawler=level===3,life=crawler?13020:16200
+ const crawler=level===3,rift=level===5,life=crawler?13020:rift?19000:16200
  const actor={...makeBoss(crawler?1120:1110,-330),entry:0,plates:[],life,mark:life,maxLife:life,
-  kind:crawler?'centipede':'judgment',travel:0,pulses:0,volleys:0,volleysByPod:0,escorts:[],sorties:0,cracked:false}
+  kind:crawler?'centipede':rift?'nullwarden':'judgment',travel:0,pulses:0,volleys:0,volleysByPod:0,escorts:[],sorties:0,cracked:false}
  if(crawler){
   actor.segments=Array.from({length:7},(_,i)=>({segment:true,i,hp:1460,max:1460,x:0,y:0,a:0,hit:0,broken:false}))
   actor.tailSpeed=1
@@ -226,7 +226,7 @@ function hurtNewBoss(v,amount){
 
 function endFinale(){
  campaignCompleteLeg()
- S.mode=S.level<4&&!S.shortRun?'clear':'won';S.finale=null;S.shakeX=S.shakeY=S.kick=S.flash=0
+ S.mode=S.level<5&&!S.shortRun?'clear':'won';S.finale=null;S.shakeX=S.shakeY=S.kick=S.flash=0
  stopControls()
 }
 function rollNewFinale(dt){
@@ -275,3 +275,6 @@ function newBossHUD(){
   txt('护盾  '+Math.ceil(b.shield),1025,84,16,'#b1faff','left')
  }else txt('护盾已碎     /     '+(b.phase===2?'交叉炮列':'巡航炮列'),800,87,16,'#ece2ff')
 }
+
+
+

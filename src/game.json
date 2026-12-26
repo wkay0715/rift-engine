@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "modules": [
     "engine", "save", "systems", "campaign", "shadow", "battle", "frost", "encounter",
     "models", "iceArt", "render", "vfx", "ui", "garage", "hangar", "vault",
@@ -14,6 +14,10 @@
     "mechanics": "mechanics.cjs",
     "encounters": "v6-logic.cjs",
     "campaign": "v6.cjs",
-    "input": "v6-input.cjs"
+    "input": "v6-input.cjs",
+    "v7": "v7.cjs"
   }
 }
+
+
+

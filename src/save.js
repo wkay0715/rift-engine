@@ -1,4 +1,4 @@
-const SAVE_KEY='rift-engine-v6-profile-v2'
+const SAVE_KEY='rift-engine-V7-profile-v2'
 const SAVE_VERSION=2
 const PERM_UPGRADES=[
  {key:'fire',name:'武器核心',tag:'FIRE',max:3,cost:[80,140,220],desc:rig=>rig?'能量刃与飞刃伤害':'双炮与光炮伤害',step:'+12% 全部伤害'},
@@ -79,7 +79,7 @@ function loadProfile(){
  try{
   saveStore=window.localStorage
   current=saveStore.getItem(SAVE_KEY)
-  if(current!==null){profile=decodeSave(current);saveNoticeText='已读取 V6 存档';storageOK=true;return}
+  if(current!==null){profile=decodeSave(current);saveNoticeText='已读取 V7 存档';storageOK=true;return}
   const previous=saveStore.getItem('rift-engine-v5-profile-v1')
   if(previous!==null)profile=decodeSave(previous)
   persistProfile(previous!==null?'已复制可见的 V5 存档':'本地自动保存已开启')
@@ -115,8 +115,8 @@ function saveExportText(){return JSON.stringify({version:SAVE_VERSION,data:profi
 function exportSave(){
  try{
   const url=URL.createObjectURL(new Blob([saveExportText()],{type:'application/json'}))
-  const a=document.createElement('a');a.href=url;a.download='rift-engine-v6-save.json';a.click()
-  setTimeout(()=>URL.revokeObjectURL(url),1500);saveNoticeText='已请求下载 V6 存档'
+  const a=document.createElement('a');a.href=url;a.download='rift-engine-V7-save.json';a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1500);saveNoticeText='已请求下载 V7 存档'
  }catch{saveNoticeText='下载失败，请检查浏览器下载权限'}
 }
 function importSave(){
@@ -129,10 +129,11 @@ function importSave(){
    valid(file.size<=4000000)
    const copy=decodeSave(await file.text())
    if(S.mode!=='garage')return
-   if(!confirm('备份中有 '+copy.credits+' 资源，已击败 '+copy.clears.filter(Boolean).length+' 位首领。确认覆盖当前 V6 进度？'))return
+   if(!confirm('备份中有 '+copy.credits+' 资源，已击败 '+copy.clears.filter(Boolean).length+' 位首领。确认覆盖当前 V7 进度？'))return
    profile=copy;S.rig=copy.selectedRig;preserveBadSave=false
-   persistProfile('已导入并保存至 V6')
+   persistProfile('已导入并保存至 V7')
   }catch{saveNoticeText='备份格式或校验错误，原档未改动'}
  }
  input.click()
 }
+

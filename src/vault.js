@@ -22,7 +22,7 @@ function drawGarage(){
  c.fillStyle='#030813d9';c.fillRect(0,0,W,H)
  c.fillStyle=grad(0,0,0,H,'#071322e8','#050a14de','#02050bfa');c.fillRect(0,0,W,H)
  txt('机 甲 车 库',84,72,38,'#f3f7ff','left',900)
- txt('永久改装   /   V6',84,101,15,accent,'left',700)
+ txt('永久改装   /   V7',84,101,15,accent,'left',700)
  slant(1215,42,284,52,'#0b1726',accent,12);txt('资源  '+String(profile.credits).padStart(4,'0'),1357,76,24,'#fff')
  txt(saveNoticeText,1495,119,16,storageOK?'#a9c9d9':'#ffbc8e','right')
  // rig tabs
@@ -33,7 +33,7 @@ function drawGarage(){
   txt(active?'当前机体':'点击切换',x+252,159,15,active?f:'#74859b','right')
  }
  // preview bay
- const bay=poly('M82 220L111 191H638V668L608 696H82Z','#0a1321','#3c536b',1.8)
+ const bay=poly('M82 220L111 191H638V768L608 696H82Z','#0a1321','#3c536b',1.8)
  c.save();c.clip(bay);c.fillStyle=grad(82,191,638,668,accent+'20','#07101d');c.fillRect(80,190,560,510)
  c.globalCompositeOperation='lighter';for(let i=0;i<12;i++){const x=108+(i*47)%500,y=230+(i*71)%390+sin(t*.5+i)*8;circle(x,y,1.3,accent,1)}c.restore()
  under(354,407,sin(t*.7)*.08,()=>{
@@ -64,7 +64,7 @@ function drawGarage(){
  slant(82,750,431,58,garageAt(mouse.x,mouse.y)===4?'#17293a':'#081522',accent,13);txt('ESC   返回机甲选择',298,786,19,accent)
  slant(543,750,431,58,'#081522','#8eb3cc',13);txt('X   导出存档 JSON',758,786,19,'#dcefff')
  slant(1004,750,431,58,'#081522','#8eb3cc',13);txt('I   导入存档 JSON',1219,786,19,'#dcefff')
- txt('ENTER   连续出击       V   继续存档       ·       可导入 V5 或 V6 备份',84,842,16,'#9bb2c8','left')
+ txt('ENTER   连续出击       V   继续存档       ·       可导入 V5 或 V7 备份',84,842,16,'#9bb2c8','left')
 }
 
 function drawProgress(){
@@ -79,3 +79,4 @@ function drawProgress(){
   txt(wins?'击败 ×'+wins+(profile.best[i]?'   '+timeText(profile.best[i]):''):open?'战役已解锁':'战役待解锁',x+99,682,15,k)
  }
 }
+

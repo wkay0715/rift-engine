@@ -13,7 +13,8 @@ const STAGES=[
  {name:'轨道铸造场',boss:'蚀日',key:'first',reward:120,color:'#ff9563'},
  {name:'冰封空间站',boss:'霜核',key:'second',reward:200,color:'#73ddff'},
  {name:'废土机械城',boss:'百足',key:'third',reward:220,color:'#ffc166'},
- {name:'深空舰队',boss:'天罚',key:'fourth',reward:260,color:'#bc9aff'}
+ {name:'深空舰队',boss:'天罚',key:'fourth',reward:260,color:'#bc9aff'},
+ {name:'裂隙坟场',boss:'零界看守',key:'fifth',reward:320,color:'#d58cff'}
 ]
 function flightRecord(){
  return {level:S.level,elapsed:S.finalTime,absorbed:S.absorbed,beams:S.beams,perfects:S.perfects,broken:b?.broken||0,returned:S.returned,reward:S.rewardEarned}
@@ -25,7 +26,7 @@ function checkpoint(level){
 function campaignSlot(){return S.shortRun?'practice':'campaign'}
 function nextStation(direct=false,retry=false,target=2){
  const old=S,level=direct?target:retry?old.level:old.level+1
- if(level<2||level>4||(!direct&&old.picks.length!==2))return
+ if(level<2||level>5||(!direct&&old.picks.length!==2))return
  if(!retry&&!direct&&!old.records.some(r=>r.level===old.level))old.records.push(flightRecord())
  reset('deploy',old.rig)
  S.level=level;S.runId=direct?newRunId():old.runId;S.shortRun=direct||old.shortRun
@@ -74,9 +75,9 @@ function campaignCompleteLeg(){
  profile.best[level-1]=min(profile.best[level-1]||Infinity,elapsed)
  S.records.push(flightRecord())
  // Commit the receipt, payout and next checkpoint in the same storage write.
- const more=level<4&&!S.shortRun
+ const more=level<5&&!S.shortRun
  profile[slot]=more?checkpoint(level+1):null
- if(!S.shortRun&&level===4){
+ if(!S.shortRun&&level===5){
   profile.stats.wins++;rigData().wins++
   if(S.records.every(r=>r.elapsed>0)&&S.records.length===4){
    const full=S.records.reduce((s,r)=>s+r.elapsed,0)
@@ -114,3 +115,4 @@ function fitPoint(x,y){
  let k=max(1,hypot((x-802)/715,(y-464)/355))
  return {x:802+(x-802)/k,y:464+(y-464)/k}
 }
+

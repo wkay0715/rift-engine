@@ -35,7 +35,7 @@ function ui(){
   txt(STAGES[S.level].boss.split('').join(' '),776,36,25)
   for(let i=0;i<2;i++)under(840+26*i,27,PI/4,()=>{if(i<b.phase)light(0,0,24,'#ff421a');c.fillStyle=i<b.phase?'#fffcf0':'#110e14';c.fillRect(-6,-6,12,12);c.strokeStyle=i<b.phase?'#ff4420':'#ece9fa';c.lineWidth=2;c.strokeRect(-7,-7,14,14)})
   poly('M446 46L1154 46 1138 63 462 63Z','#080912da','#ccd1da',1.5)
-  for(let [v,f] of [[b.mark,'#ffbb93'],[b.life,grad(0,48,0,60,...(S.level===4?['#f4baff','#be45ff','#9130ef']:S.level===3?['#ffe488','#ff922b','#da4b16']:['#ff613a','#f8241b','#ae1015']))]]){
+  for(let [v,f] of [[b.mark,'#ffbb93'],[b.life,grad(0,48,0,60,...(S.level>=4?['#f4baff','#be45ff','#9130ef']:S.level===3?['#ffe488','#ff922b','#da4b16']:['#ff613a','#f8241b','#ae1015']))]]){
    if(v>0){c.fillStyle=f;c.fillRect(464,49,672*v/(b.maxLife||(b.frost?FROST_HP:MAXB)),11)}
   }
   for(let i=1;i<12;i++)line(464+i*56,49,461+i*56,60,'#180e16a1',1.8)
@@ -65,3 +65,4 @@ function ui(){
  }
  buildHUD()
 }
+

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>裂隙引擎 V6 · 四境远征</title>
+<title>裂隙引擎 V7 · 五境远征</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2309111b'/%3E%3Cpath d='M4 12L31 21 60 12 42 47 32 57 27 34Z' fill='%23e7fbff'/%3E%3Cpath d='M60 0L43 33 21 42Z' fill='%2304d7eb'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#050609;overflow:hidden}
@@ -161,7 +161,7 @@ function takeHit(x,y){
 }
 
 // save
-const SAVE_KEY='rift-engine-v6-profile-v2'
+const SAVE_KEY='rift-engine-V7-profile-v2'
 const SAVE_VERSION=2
 const PERM_UPGRADES=[
  {key:'fire',name:'武器核心',tag:'FIRE',max:3,cost:[80,140,220],desc:rig=>rig?'能量刃与飞刃伤害':'双炮与光炮伤害',step:'+12% 全部伤害'},
@@ -242,7 +242,7 @@ function loadProfile(){
  try{
   saveStore=window.localStorage
   current=saveStore.getItem(SAVE_KEY)
-  if(current!==null){profile=decodeSave(current);saveNoticeText='已读取 V6 存档';storageOK=true;return}
+  if(current!==null){profile=decodeSave(current);saveNoticeText='已读取 V7 存档';storageOK=true;return}
   const previous=saveStore.getItem('rift-engine-v5-profile-v1')
   if(previous!==null)profile=decodeSave(previous)
   persistProfile(previous!==null?'已复制可见的 V5 存档':'本地自动保存已开启')
@@ -278,8 +278,8 @@ function saveExportText(){return JSON.stringify({version:SAVE_VERSION,data:profi
 function exportSave(){
  try{
   const url=URL.createObjectURL(new Blob([saveExportText()],{type:'application/json'}))
-  const a=document.createElement('a');a.href=url;a.download='rift-engine-v6-save.json';a.click()
-  setTimeout(()=>URL.revokeObjectURL(url),1500);saveNoticeText='已请求下载 V6 存档'
+  const a=document.createElement('a');a.href=url;a.download='rift-engine-V7-save.json';a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1500);saveNoticeText='已请求下载 V7 存档'
  }catch{saveNoticeText='下载失败，请检查浏览器下载权限'}
 }
 function importSave(){
@@ -292,13 +292,14 @@ function importSave(){
    valid(file.size<=4000000)
    const copy=decodeSave(await file.text())
    if(S.mode!=='garage')return
-   if(!confirm('备份中有 '+copy.credits+' 资源，已击败 '+copy.clears.filter(Boolean).length+' 位首领。确认覆盖当前 V6 进度？'))return
+   if(!confirm('备份中有 '+copy.credits+' 资源，已击败 '+copy.clears.filter(Boolean).length+' 位首领。确认覆盖当前 V7 进度？'))return
    profile=copy;S.rig=copy.selectedRig;preserveBadSave=false
-   persistProfile('已导入并保存至 V6')
+   persistProfile('已导入并保存至 V7')
   }catch{saveNoticeText='备份格式或校验错误，原档未改动'}
  }
  input.click()
 }
+
 
 // systems
 // Single-run equipment. The preview text and the simulation use the same numbers.
@@ -480,7 +481,8 @@ const STAGES=[
  {name:'轨道铸造场',boss:'蚀日',key:'first',reward:120,color:'#ff9563'},
  {name:'冰封空间站',boss:'霜核',key:'second',reward:200,color:'#73ddff'},
  {name:'废土机械城',boss:'百足',key:'third',reward:220,color:'#ffc166'},
- {name:'深空舰队',boss:'天罚',key:'fourth',reward:260,color:'#bc9aff'}
+ {name:'深空舰队',boss:'天罚',key:'fourth',reward:260,color:'#bc9aff'},
+ {name:'裂隙坟场',boss:'零界看守',key:'fifth',reward:320,color:'#d58cff'}
 ]
 function flightRecord(){
  return {level:S.level,elapsed:S.finalTime,absorbed:S.absorbed,beams:S.beams,perfects:S.perfects,broken:b?.broken||0,returned:S.returned,reward:S.rewardEarned}
@@ -492,7 +494,7 @@ function checkpoint(level){
 function campaignSlot(){return S.shortRun?'practice':'campaign'}
 function nextStation(direct=false,retry=false,target=2){
  const old=S,level=direct?target:retry?old.level:old.level+1
- if(level<2||level>4||(!direct&&old.picks.length!==2))return
+ if(level<2||level>5||(!direct&&old.picks.length!==2))return
  if(!retry&&!direct&&!old.records.some(r=>r.level===old.level))old.records.push(flightRecord())
  reset('deploy',old.rig)
  S.level=level;S.runId=direct?newRunId():old.runId;S.shortRun=direct||old.shortRun
@@ -541,9 +543,9 @@ function campaignCompleteLeg(){
  profile.best[level-1]=min(profile.best[level-1]||Infinity,elapsed)
  S.records.push(flightRecord())
  // Commit the receipt, payout and next checkpoint in the same storage write.
- const more=level<4&&!S.shortRun
+ const more=level<5&&!S.shortRun
  profile[slot]=more?checkpoint(level+1):null
- if(!S.shortRun&&level===4){
+ if(!S.shortRun&&level===5){
   profile.stats.wins++;rigData().wins++
   if(S.records.every(r=>r.elapsed>0)&&S.records.length===4){
    const full=S.records.reduce((s,r)=>s+r.elapsed,0)
@@ -581,6 +583,7 @@ function fitPoint(x,y){
  let k=max(1,hypot((x-802)/715,(y-464)/355))
  return {x:802+(x-802)/k,y:464+(y-464)/k}
 }
+
 
 // shadow
 const purple='#c88aff'
@@ -1985,7 +1988,7 @@ function ui(){
   txt(STAGES[S.level].boss.split('').join(' '),776,36,25)
   for(let i=0;i<2;i++)under(840+26*i,27,PI/4,()=>{if(i<b.phase)light(0,0,24,'#ff421a');c.fillStyle=i<b.phase?'#fffcf0':'#110e14';c.fillRect(-6,-6,12,12);c.strokeStyle=i<b.phase?'#ff4420':'#ece9fa';c.lineWidth=2;c.strokeRect(-7,-7,14,14)})
   poly('M446 46L1154 46 1138 63 462 63Z','#080912da','#ccd1da',1.5)
-  for(let [v,f] of [[b.mark,'#ffbb93'],[b.life,grad(0,48,0,60,...(S.level===4?['#f4baff','#be45ff','#9130ef']:S.level===3?['#ffe488','#ff922b','#da4b16']:['#ff613a','#f8241b','#ae1015']))]]){
+  for(let [v,f] of [[b.mark,'#ffbb93'],[b.life,grad(0,48,0,60,...(S.level>=4?['#f4baff','#be45ff','#9130ef']:S.level===3?['#ffe488','#ff922b','#da4b16']:['#ff613a','#f8241b','#ae1015']))]]){
    if(v>0){c.fillStyle=f;c.fillRect(464,49,672*v/(b.maxLife||(b.frost?FROST_HP:MAXB)),11)}
   }
   for(let i=1;i<12;i++)line(464+i*56,49,461+i*56,60,'#180e16a1',1.8)
@@ -2015,6 +2018,7 @@ function ui(){
  }
  buildHUD()
 }
+
 
 // garage
 const CARD={x:164,y:230,width:402,height:438,step:435}
@@ -2154,7 +2158,7 @@ function hangar(){
   poly('M-6 -15L388 -59 148 -25Z','#070e19',null)
   poly('M36 -20L377 -59 213 -38Z',cyan,null)
  })
- txt('V6   /   四 境 远 征',506,115,22,cyan,'left')
+ txt('V7   /   四 境 远 征',506,115,22,cyan,'left')
  const tint=S.rig?purple:cyan
  const checkpoint=profile.campaign||profile.practice
  for(const [id,x,y,w,h] of launchButtons){
@@ -2210,9 +2214,9 @@ function summaryUI(){
  const paused=S.mode==='pause',won=S.mode==='won',clear=S.mode==='clear',lost=S.mode==='lost'
  const stage=STAGES[S.level],full=won&&!S.shortRun,f=lost?'#ffa677':paused?'#ccddef':stage.color
  c.fillStyle=grad(0,0,0,H,'#020813e8','#060b17cf','#020712f3');c.fillRect(0,0,W,H)
- txt((S.shortRun?'单关挑战':'四境远征')+'      /      0'+S.level+'   '+stage.name+'     ·     '+pilotName(),800,91,22,f)
+ txt((S.shortRun?'单关挑战':'五境远征')+'      /      0'+S.level+'   '+stage.name+'     ·     '+pilotName(),800,91,22,f)
  txt(paused?'战 斗 暂 停':lost?'机 甲 损 毁':full?'四 境 制 霸':stage.boss+'  已击破',800,194,69)
- const sub=paused?'恢复后继续当前进度':lost?'重试从本关起点出发':clear?'下一站   /   '+STAGES[S.level+1].name+'      装甲与冲刺补满，两项改装保留':full?'四位首领已击破    /    全战役统计':'单关挑战完成'
+ const sub=paused?'恢复后继续当前进度':lost?'重试从本关起点出发':clear?'下一站   /   '+STAGES[S.level+1].name+'      装甲与冲刺补满，两项改装保留':full?'五位首领已击破    /    全战役统计':'单关挑战完成'
  txt(sub,800,243,22,f)
  for(let i=1;i<=4;i++){
   const x=255+(i-1)*278,r=S.records.find(r=>r.level===i),a=STAGES[i],active=i===S.level
@@ -2224,7 +2228,7 @@ function summaryUI(){
  const n=k=>full?sum(k):S[k]
  const stats=[['用时',timeText(full?sum('elapsed'):paused?S.elapsed:S.finalTime)],['吸弹',n('absorbed')],['完美闪避',n('perfects')],['反击',n('beams')]]
  if(full)stats.push(['冰矛反弹',sum('returned')])
- else stats.push([['','月甲击破','冰矛反弹','节段击破','护盾击破'][S.level],S.level===2?S.returned:S.level===4?(b?.cracked?1:0):b?.broken||0])
+ else stats.push([['','月甲击破','冰矛反弹','节段击破','护盾击破'][S.level],S.level===2?S.returned:S.level===5?(b?.cracked?1:0):b?.broken||0])
  stats.forEach(([a,v],i)=>{txt(a,356+i*222,418,18,'#afc4db');txt(String(v),356+i*222,462,32)})
  const mounted=loadout.flatMap((m,i)=>S.mods[i]?[m.name+'  '+m.brief(S.mods[i])]:[])
  txt(mounted.join('     /     ')||'本局尚未装配改装',800,514,19,'#deeafa')
@@ -2237,6 +2241,8 @@ function summaryUI(){
  }
  if(clear)txt('主菜单按 V 可从下一关开始',800,850,17,'#b9cce2')
 }
+
+
 
 // vault
 const GARAGE_BUTTONS=[
@@ -2263,7 +2269,7 @@ function drawGarage(){
  c.fillStyle='#030813d9';c.fillRect(0,0,W,H)
  c.fillStyle=grad(0,0,0,H,'#071322e8','#050a14de','#02050bfa');c.fillRect(0,0,W,H)
  txt('机 甲 车 库',84,72,38,'#f3f7ff','left',900)
- txt('永久改装   /   V6',84,101,15,accent,'left',700)
+ txt('永久改装   /   V7',84,101,15,accent,'left',700)
  slant(1215,42,284,52,'#0b1726',accent,12);txt('资源  '+String(profile.credits).padStart(4,'0'),1357,76,24,'#fff')
  txt(saveNoticeText,1495,119,16,storageOK?'#a9c9d9':'#ffbc8e','right')
  // rig tabs
@@ -2274,7 +2280,7 @@ function drawGarage(){
   txt(active?'当前机体':'点击切换',x+252,159,15,active?f:'#74859b','right')
  }
  // preview bay
- const bay=poly('M82 220L111 191H638V668L608 696H82Z','#0a1321','#3c536b',1.8)
+ const bay=poly('M82 220L111 191H638V768L608 696H82Z','#0a1321','#3c536b',1.8)
  c.save();c.clip(bay);c.fillStyle=grad(82,191,638,668,accent+'20','#07101d');c.fillRect(80,190,560,510)
  c.globalCompositeOperation='lighter';for(let i=0;i<12;i++){const x=108+(i*47)%500,y=230+(i*71)%390+sin(t*.5+i)*8;circle(x,y,1.3,accent,1)}c.restore()
  under(354,407,sin(t*.7)*.08,()=>{
@@ -2305,7 +2311,7 @@ function drawGarage(){
  slant(82,750,431,58,garageAt(mouse.x,mouse.y)===4?'#17293a':'#081522',accent,13);txt('ESC   返回机甲选择',298,786,19,accent)
  slant(543,750,431,58,'#081522','#8eb3cc',13);txt('X   导出存档 JSON',758,786,19,'#dcefff')
  slant(1004,750,431,58,'#081522','#8eb3cc',13);txt('I   导入存档 JSON',1219,786,19,'#dcefff')
- txt('ENTER   连续出击       V   继续存档       ·       可导入 V5 或 V6 备份',84,842,16,'#9bb2c8','left')
+ txt('ENTER   连续出击       V   继续存档       ·       可导入 V5 或 V7 备份',84,842,16,'#9bb2c8','left')
 }
 
 function drawProgress(){
@@ -2321,12 +2327,13 @@ function drawProgress(){
  }
 }
 
+
 // v6
 // Stage-specific actors. Input, bullets, missiles and hit tests are shared across the campaign.
 function v6NewBoss(level){
- const crawler=level===3,life=crawler?13020:16200
+ const crawler=level===3,rift=level===5,life=crawler?13020:rift?19000:16200
  const actor={...makeBoss(crawler?1120:1110,-330),entry:0,plates:[],life,mark:life,maxLife:life,
-  kind:crawler?'centipede':'judgment',travel:0,pulses:0,volleys:0,volleysByPod:0,escorts:[],sorties:0,cracked:false}
+  kind:crawler?'centipede':rift?'nullwarden':'judgment',travel:0,pulses:0,volleys:0,volleysByPod:0,escorts:[],sorties:0,cracked:false}
  if(crawler){
   actor.segments=Array.from({length:7},(_,i)=>({segment:true,i,hp:1460,max:1460,x:0,y:0,a:0,hit:0,broken:false}))
   actor.tailSpeed=1
@@ -2550,7 +2557,7 @@ function hurtNewBoss(v,amount){
 
 function endFinale(){
  campaignCompleteLeg()
- S.mode=S.level<4&&!S.shortRun?'clear':'won';S.finale=null;S.shakeX=S.shakeY=S.kick=S.flash=0
+ S.mode=S.level<5&&!S.shortRun?'clear':'won';S.finale=null;S.shakeX=S.shakeY=S.kick=S.flash=0
  stopControls()
 }
 function rollNewFinale(dt){
@@ -2599,6 +2606,9 @@ function newBossHUD(){
   txt('护盾  '+Math.ceil(b.shield),1025,84,16,'#b1faff','left')
  }else txt('护盾已碎     /     '+(b.phase===2?'交叉炮列':'巡航炮列'),800,87,16,'#ece2ff')
 }
+
+
+
 
 // v6Art
 // Mechanical assemblies are baked at 1.5×. Hinges, guns, armor and reactors
@@ -2783,6 +2793,7 @@ function makeJudgment(){
  })
 }
 function judgmentBossArt(){
+ if(S.level===5){c.save();c.translate(b.x,b.y);c.globalCompositeOperation="lighter";circle(0,0,180,"#8c39ff33",3);circle(0,0,118,"#d58cff55",2);c.restore()}
  if(!sprites.bridge)makeJudgment()
  const hard=b.phase===2,f=hard?'#d45aff':'#4dbdff',t=S.t
  shade(b.x+32,b.y+54,320,156,.85)
@@ -2839,7 +2850,7 @@ function judgmentBossArt(){
 function drawEscort(d){
  shade(d.x,d.y+12,55,23)
  under(d.x,d.y,d.rot,()=>{
-  const fleet=S.level===4
+  const fleet=S.level>=4
   for(let z of [-1,1])under(0,0,0,()=>{
    poly(fleet?'M-37 -36L12 -14 30 -3 -25 -4 -11 -15Z':'M-39 -9L-16 -32 8 -33 31 -7 20 -2 -24 -6Z',fleet?chrome6(0,-34,0,0):brass6(0,-34,0,0),'#181326',2)
    line(-24,-9,-58,-9,grad(-24,0,-58,0,fleet?'#a99aff':'#ffaf28','#5f60ff00'),6)
@@ -2909,6 +2920,10 @@ function v6HazardsArt(){
   }
  })
 }
+
+
+
+
 
 // worlds
 // One lazy 1600 × 900 background per sector. Keep thousands of tiny pieces,
@@ -3214,6 +3229,7 @@ onkeydown=e=>{
   else if(k==='KeyB')nextStation(true)
   else if(k==='Digit3'||k==='Numpad3')nextStation(true,false,3)
   else if(k==='Digit4'||k==='Numpad4')nextStation(true,false,4)
+  else if(k==='Digit5'||k==='Numpad5')nextStation(true,false,5)
   else if(['Enter','NumpadEnter','Space'].includes(k))continueGame()
   return
  }
@@ -3289,5 +3305,7 @@ loadProfile()
 reset('title',profile.selectedRig)
 Promise.all([floorImg.decode(),iceImg.decode()]).then(()=>{createModels();makeIceArt();document.querySelector('#loading').remove();requestAnimationFrame(frame)})
 
+
 </script>
 </body></html>
+

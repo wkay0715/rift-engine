@@ -24,6 +24,7 @@ onkeydown=e=>{
   else if(k==='KeyB')nextStation(true)
   else if(k==='Digit3'||k==='Numpad3')nextStation(true,false,3)
   else if(k==='Digit4'||k==='Numpad4')nextStation(true,false,4)
+  else if(k==='Digit5'||k==='Numpad5')nextStation(true,false,5)
   else if(['Enter','NumpadEnter','Space'].includes(k))continueGame()
   return
  }
@@ -98,3 +99,4 @@ function frame(time){
 loadProfile()
 reset('title',profile.selectedRig)
 Promise.all([floorImg.decode(),iceImg.decode()]).then(()=>{createModels();makeIceArt();document.querySelector('#loading').remove();requestAnimationFrame(frame)})
+

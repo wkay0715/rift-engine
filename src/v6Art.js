@@ -180,6 +180,7 @@ function makeJudgment(){
  })
 }
 function judgmentBossArt(){
+ if(S.level===5){c.save();c.translate(b.x,b.y);c.globalCompositeOperation="lighter";circle(0,0,180,"#8c39ff33",3);circle(0,0,118,"#d58cff55",2);c.restore()}
  if(!sprites.bridge)makeJudgment()
  const hard=b.phase===2,f=hard?'#d45aff':'#4dbdff',t=S.t
  shade(b.x+32,b.y+54,320,156,.85)
@@ -236,7 +237,7 @@ function judgmentBossArt(){
 function drawEscort(d){
  shade(d.x,d.y+12,55,23)
  under(d.x,d.y,d.rot,()=>{
-  const fleet=S.level===4
+  const fleet=S.level>=4
   for(let z of [-1,1])under(0,0,0,()=>{
    poly(fleet?'M-37 -36L12 -14 30 -3 -25 -4 -11 -15Z':'M-39 -9L-16 -32 8 -33 31 -7 20 -2 -24 -6Z',fleet?chrome6(0,-34,0,0):brass6(0,-34,0,0),'#181326',2)
    line(-24,-9,-58,-9,grad(-24,0,-58,0,fleet?'#a99aff':'#ffaf28','#5f60ff00'),6)
@@ -306,3 +307,7 @@ function v6HazardsArt(){
   }
  })
 }
+
+
+
+
