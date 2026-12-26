@@ -2532,6 +2532,12 @@ function tickNullwarden(dt){
 }
 function hurtNewBoss(v,amount){
  b.hit=.085
+ if(b.kind==='nullwarden'&&v.node){
+  if(!v.node.alive)return
+  v.node.hp=max(0,v.node.hp-amount)
+  if(v.node.hp<=0){v.node.alive=false;explosion(v.node.x,v.node.y,70);b.life=max(0,b.life-420);label(v.node.x,v.node.y-50,'裂隙节点崩溃','#d58cff',1)}
+  return
+ }
  if(b.segments){
   const q=v.segment?v:b.priority
   if(q){
