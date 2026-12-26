@@ -33,7 +33,7 @@ function hangar(){
   else txt(labels[id],x+w/2+7,y+h/2+8,22,color)
  }
  txt('1 / 2   选择机甲',102,181,18,'#cddeef','left')
- txt('资源  '+profile.credits+'      /      首领战绩  '+wonCount()+' / 4      /      '+(storageOK?'已启用本地存档':'本页临时进度'),1495,181,17,storageOK?'#bdcede':'#ffbf8b','right')
+ txt('资源  '+profile.credits+'      /      首领战绩  '+wonCount()+' / 5      /      '+(storageOK?'已启用本地存档':'本页临时进度'),1495,181,17,storageOK?'#bdcede':'#ffbf8b','right')
  line(103,193,1496,193,'#485266',1)
  for(let i=0;i<2;i++)under(BAYS[i].x,206,0,()=>{
   const active=i===S.rig,f=i?'#c596ff':cyan
@@ -103,6 +103,7 @@ function summaryUI(){
  }
  if(clear)txt('主菜单按 V 可从下一关开始',800,850,17,'#b9cce2')
 }
+
 
 
 

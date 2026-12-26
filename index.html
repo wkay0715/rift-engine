@@ -9,7 +9,7 @@ body{display:grid;place-items:center;color:#def;font:600 16px 'Microsoft YaHei',
 #game{display:block;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);touch-action:none;user-select:none;outline:0}
 #loading{position:absolute;letter-spacing:.4em;color:#c5ecff;text-align:center;max-width:90vw}\n@media (max-width:700px){body{font-size:12px}#game{width:100vw;height:56.25vw;max-height:100vh}#loading{letter-spacing:.18em;font-size:12px}}\n@media (max-aspect-ratio:3/4){#game{width:100vw;height:auto;max-height:100vh}}
 </style></head><body>
-<canvas id="game" width="1600" height="900" tabindex="0" aria-label="裂隙引擎 V7 最终版。1、2 选择机甲，回车出击，G 进入车库，V 继续存档，B、3、4 直达第二至第四关，WASD 或方向键移动，空格冲刺吸弹，E 键反击，1、2、3 选择改装，Esc 暂停。"></canvas><div id="loading">正在启动引擎</div>
+<canvas id="game" width="1600" height="900" tabindex="0" aria-label="裂隙引擎 V7 最终版。1、2 选择机甲，回车出击，G 进入车库，V 继续存档，B、3、4、5 直达第二至第五关，WASD 或方向键移动，空格冲刺吸弹，E 键反击，1、2、3 选择改装，Esc 暂停。"></canvas><div id="loading">正在启动引擎</div>
 <script>
 "use strict";
 const floorImg = new Image();
@@ -2171,7 +2171,7 @@ function hangar(){
   else txt(labels[id],x+w/2+7,y+h/2+8,22,color)
  }
  txt('1 / 2   选择机甲',102,181,18,'#cddeef','left')
- txt('资源  '+profile.credits+'      /      首领战绩  '+wonCount()+' / 4      /      '+(storageOK?'已启用本地存档':'本页临时进度'),1495,181,17,storageOK?'#bdcede':'#ffbf8b','right')
+ txt('资源  '+profile.credits+'      /      首领战绩  '+wonCount()+' / 5      /      '+(storageOK?'已启用本地存档':'本页临时进度'),1495,181,17,storageOK?'#bdcede':'#ffbf8b','right')
  line(103,193,1496,193,'#485266',1)
  for(let i=0;i<2;i++)under(BAYS[i].x,206,0,()=>{
   const active=i===S.rig,f=i?'#c596ff':cyan
@@ -2241,6 +2241,7 @@ function summaryUI(){
  }
  if(clear)txt('主菜单按 V 可从下一关开始',800,850,17,'#b9cce2')
 }
+
 
 
 
@@ -3339,6 +3340,7 @@ Promise.all([floorImg.decode(),iceImg.decode()]).then(()=>{createModels();makeIc
 
 </script>
 </body></html>
+
 
 
 
