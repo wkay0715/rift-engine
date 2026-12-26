@@ -68,10 +68,10 @@ function drawGarage(){
 }
 
 function drawProgress(){
- txt('首领战绩    '+wonCount()+' / 4',704,569,22,'#fff','left')
- txt('四关通关  '+profile.stats.wins+' 次    ·    单关挑战全开放',1532,569,17,'#cddced','right')
- for(let i=0;i<4;i++){
-  const x=703+i*211,a=STAGES[i+1],wins=profile.clears[i],open=!i||profile.clears[i-1]>0||profile.campaign?.level===i+1
+ txt('首领战绩    '+wonCount()+' / 5',704,569,22,'#fff','left')
+ txt('五关通关  '+profile.stats.wins+' 次    ·    单关挑战全开放',1532,569,17,'#cddced','right')
+ for(let i=0;i<5;i++){
+  const x=500+i*210,a=STAGES[i+1],wins=profile.clears[i],open=!i||profile.clears[i-1]>0||profile.campaign?.level===i+1
   const k=wins?a.color:open?cyan:'#93a4b9'
   slant(x,591,188,111,'#0c1727',k,9)
   txt('0'+(i+1)+'    '+a.boss,x+99,622,21,k)
@@ -79,4 +79,5 @@ function drawProgress(){
   txt(wins?'击败 ×'+wins+(profile.best[i]?'   '+timeText(profile.best[i]):''):open?'战役已解锁':'战役待解锁',x+99,682,15,k)
  }
 }
+
 

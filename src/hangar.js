@@ -77,11 +77,11 @@ function summaryUI(){
  const stage=STAGES[S.level],full=won&&!S.shortRun,f=lost?'#ffa677':paused?'#ccddef':stage.color
  c.fillStyle=grad(0,0,0,H,'#020813e8','#060b17cf','#020712f3');c.fillRect(0,0,W,H)
  txt((S.shortRun?'单关挑战':'五境远征')+'      /      0'+S.level+'   '+stage.name+'     ·     '+pilotName(),800,91,22,f)
- txt(paused?'战 斗 暂 停':lost?'机 甲 损 毁':full?'四 境 制 霸':stage.boss+'  已击破',800,194,69)
+ txt(paused?'战 斗 暂 停':lost?'机 甲 损 毁':full?'五 境 制 霸':stage.boss+'  已击破',800,194,69)
  const sub=paused?'恢复后继续当前进度':lost?'重试从本关起点出发':clear?'下一站   /   '+STAGES[S.level+1].name+'      装甲与冲刺补满，两项改装保留':full?'五位首领已击破    /    全战役统计':'单关挑战完成'
  txt(sub,800,243,22,f)
- for(let i=1;i<=4;i++){
-  const x=255+(i-1)*278,r=S.records.find(r=>r.level===i),a=STAGES[i],active=i===S.level
+ for(let i=1;i<=5;i++){
+  const x=95+(i-1)*300,r=S.records.find(r=>r.level===i),a=STAGES[i],active=i===S.level
   slant(x,282,252,76,active?'#1d2c42':'#090f1be3',r||active?a.color:'#36465c',10)
   txt('0'+i+'    '+a.boss,x+131,313,20,r||active?a.color:'#91a1b8')
   txt(r?(r.elapsed?timeText(r.elapsed):'已击破')+'    +'+r.reward:active?lost?'待重试':'作战中':S.shortRun?'—':'待出击',x+131,342,16,'#e1edff')
@@ -103,5 +103,6 @@ function summaryUI(){
  }
  if(clear)txt('主菜单按 V 可从下一关开始',800,850,17,'#b9cce2')
 }
+
 
 
