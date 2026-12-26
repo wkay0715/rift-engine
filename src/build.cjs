@@ -4,7 +4,7 @@ const path = require('node:path')
 const { version, modules, assets } = require('./game.json')
 
 function source(name) {
-  if (!/^[a-z][a-z0-9_-]*\.(js|html|webp|mp3)$/i.test(name)) throw Error('Invalid input name')
+  if (!/^[a-z][a-z0-9_-]*\.(js|html|webp|mp3|wav)$/i.test(name)) throw Error('Invalid input name')
   return fs.readFileSync(path.join(__dirname, name))
 }
 

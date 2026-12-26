@@ -65,6 +65,10 @@ function draftUI(){
  txt((S.level>1?STAGES[S.level].name+'  /  出击准备':'波 次  0'+S.wave+'  已 清 除')+'     /     改 装  0'+S.wave+'   ·   02',800,93,19,cyan)
  for(let z of [-1,1])line(800+z*195,84,800+z*360,84,'#64d4ee78',1)
  txt('选择机甲改装',800,172,51)
+ const leave=mouse.x>=54&&mouse.x<=268&&mouse.y>=57&&mouse.y<=111
+ slant(54,57,202,54,leave?'#18394a':'#061526','#426582',12)
+ txt('Q    返回主菜单',161,91,19,leave?'white':'#c7deee')
+ txt('ESC   暂停',1518,91,18,'#adbed3','right')
  for(let i=0;i<3;i++){
   const mod=loadout[i],f=mod.color,active=i===hovered,level=1+S.mods[i]
   const lift=active?-7:0,h=CARD.height,w=CARD.width

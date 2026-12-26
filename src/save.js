@@ -9,7 +9,7 @@ const PERM_UPGRADES=[
 const profileDefaults=()=>({
  version:SAVE_VERSION,credits:220,selectedRig:0,
  rigs:Array.from({length:2},()=>({fire:0,armor:0,mobility:0,reactor:0,best:0,wins:0})),
- stats:{runs:0,wins:0,rewards:0,legacyWins:0},clears:[0,0,0,0],best:[0,0,0,0],
+ stats:{runs:0,wins:0,rewards:0,legacyWins:0},clears:[0,0,0,0,0],best:[0,0,0,0,0],
  claimedRuns:{},campaign:null,practice:null,updated:0
 })
 let profile=profileDefaults(),saveStore=null,storageOK=false,saveNoticeText='',preserveBadSave=false
@@ -25,7 +25,7 @@ function seconds(n){valid(Number.isFinite(n)&&n>=0&&n<1e8);return n}
 function runKey(id){valid(typeof id==='string'&&/^[a-zA-Z0-9-]{1,96}$/.test(id)&&!(id in Object.prototype));return id}
 function readCheckpoint(q,old,practice,claims){
  if(!q)return null
- const level=count(q.level,4),rig=count(q.rig,1),runId=runKey(q.runId)
+ const level=count(q.level,STAGES.length-1),rig=count(q.rig,1),runId=runKey(q.runId)
  valid(level>=2&&Array.isArray(q.picks)&&q.picks.length===2&&Array.isArray(q.mods)&&q.mods.length===3)
  const mods=[0,0,0],picks=q.picks.map(i=>count(i,2))
  for(const i of picks)mods[i]++
@@ -57,18 +57,42 @@ function decodeSave(raw){
  })
  o.stats.runs=count(q.stats.runs);o.stats.rewards=count(q.stats.rewards)
  if(old){
-  o.clears=[count(q.stats.firstClears),count(q.stats.secondClears),0,0]
+  o.clears=[count(q.stats.firstClears),count(q.stats.secondClears),0,0,0]
   o.stats.legacyWins=count(q.stats.wins)
  }else{
   o.stats.wins=count(q.stats.wins);o.stats.legacyWins=count(q.stats.legacyWins)
-  valid(q.clears.length===4&&q.best.length===4)
-  o.clears=q.clears.map(n=>count(n));o.best=q.best.map(seconds)
+  valid(Array.isArray(q.clears)&&Array.isArray(q.best)&&[4,5].includes(q.clears.length)&&q.clears.length===q.best.length)
+  // The old four-slot writer serialized its first fifth-stage increment as
+  // null. Recover only that exact case, after verifying the original receipt.
+  for(let i=0;i<q.best.length;i++){
+   o.best[i]=seconds(q.best[i])
+   if(i!==4||q.clears[i]!==null)o.clears[i]=count(q.clears[i])
+  }
  }
  valid(q.claimedRuns&&typeof q.claimedRuns==='object'&&!Array.isArray(q.claimedRuns))
  for(const [id,marks] of Object.entries(q.claimedRuns)){
+  valid(marks&&typeof marks==='object'&&!Array.isArray(marks))
   const row=o.claimedRuns[runKey(id)]={}
   for(const stage of STAGES.slice(1))if(marks[stage.key]===true)row[stage.key]=true
  }
+ if(!old&&q.clears[4]===null){
+  const receipts=Object.values(o.claimedRuns).filter(row=>row.fifth).length
+  valid(receipts>0&&o.best[4]>0)
+  o.clears[4]=receipts
+ }
+ // Earlier editions finished after two or four stages. Keep their wins
+ // and times distinct from those made in the five-stage campaign.
+ if(!old&&q.best.length===4){
+  o.stats.legacyWins=count(o.stats.legacyWins+o.stats.wins)
+  o.stats.wins=0
+ }
+ o.rigs.forEach((r,i)=>{
+  if(old||q.best.length===4){r.legacyBest=r.best;r.best=0;r.legacyWins=r.wins;r.wins=0}
+  else{
+   if(q.rigs[i].legacyBest!==undefined)r.legacyBest=seconds(q.rigs[i].legacyBest)
+   if(q.rigs[i].legacyWins!==undefined)r.legacyWins=count(q.rigs[i].legacyWins)
+  }
+ })
  if(old&&q.campaign?.shortRun)o.practice=readCheckpoint(q.campaign,true,true,o.claimedRuns)
  else o.campaign=readCheckpoint(q.campaign,old,false,o.claimedRuns)
  if(!old)o.practice=readCheckpoint(q.practice,false,true,o.claimedRuns)

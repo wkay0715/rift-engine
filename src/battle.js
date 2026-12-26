@@ -35,7 +35,7 @@ function clearHostiles(){
 }
 function harm(v,amount){
  amount*=permanentFire()
- if(b?.kind&&(v===b||v.segment)){if(S.scene==='duel')hurtNewBoss(v,amount);return}
+ if(b?.kind&&(v===b||v.segment||v.anchor||v.mirror)){if(S.scene==='duel')hurtNewBoss(v,amount);return}
  if(v===b||v.plate){
   if(S.scene!=='duel'||(v.plate&&v.hp<=0))return
   if(b.frost){hurtFrost(amount);return}
@@ -63,7 +63,7 @@ function harm(v,amount){
  }
 }
 function closest(origin=p){
- if(S.scene==='duel')return b.segments?b.priority||b:b
+ if(S.scene==='duel')return b.segments||b.kind==='nullwarden'?b.priority||b:b
  if(S.scene!=='warm')return null
  let best=null,score=Infinity
  for(let d of S.drones){
@@ -96,7 +96,6 @@ function drive(dt){
  if(dashing){
   const v=830+440*(p.dash/.186)
   p.x+=p.dx*v*dt;p.y+=p.dy*v*dt
-  if(!(S.sim%3))S.echoes.push({x:p.x,y:p.y,a:p.angle,t:.22,max:.22})
  }else{p.x+=p.vx*dt;p.y+=p.vy*dt}
  p.step+=dt*(4+hypot(p.vx,p.vy)*.043)
  if(b&&b.entry>=1&&S.scene!=='finish'){
@@ -104,6 +103,10 @@ function drive(dt){
   if(h<r){p.x=b.x+x/h*r;p.y=b.y+y/h*r*.79}
  }
  confine()
+ if(dashing&&S.sim%5===0){
+  const prev=S.echoes.at(-1)
+  if(!prev||dist(prev,p)>24)S.echoes.push({x:p.x,y:p.y,a:p.angle,t:.17,max:.17})
+ }
  for(let i of [0,1]){
   let a=p.angle,off=i?15:-15
   let x=p.x-25*cos(a)-off*sin(a),y=p.y-25*sin(a)+off*cos(a)+3
@@ -155,13 +158,20 @@ function drive(dt){
 }
 function bullets(dt,worldDt){
  for(let s of S.shots){
-  if((s.target?.plate||s.target?.segment)&&s.target.hp<=0)s.target=b.priority||b
+  if((s.target?.plate||s.target?.segment||s.target?.anchor||s.target?.mirror)&&s.target.hp<=0)s.target=b.priority||b
   if(s.target&&(s.target===b||s.target.hp>0))s.a=face(s,s.target)
   let step=dt*(s.blade?1170:1940)
   s.x+=cos(s.a)*step;s.y+=sin(s.a)*step;s.t-=dt
   let found
   if(S.scene==='duel'){
-   if(s.target?.segment){
+   if(b.kind==='nullwarden'){
+    if(s.target){
+     if(dist(s,s.target)<(s.target===b?58:38))found=s.target
+    }else{
+     found=b.mirrors.find(q=>q.hp>0&&dist(q,s)<43)||b.nodes.find(q=>q.alive&&dist(q,s)<40)
+     if(!found&&dist(s,b)<58)found=b
+    }
+   }else if(s.target?.segment){
     if(dist(s,s.target)<38)found=s.target
    }else if(b.segments&&!s.target){
     found=b.segments.find(q=>q.hp>0&&dist(s,q)<49)||(dist(s,b)<62?b:null)

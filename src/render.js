@@ -59,12 +59,23 @@ function jetTrail(){
    c.lineCap='round'
    for(let i=1;i<rail.length;i++){
     let r=rail[i],q=rail[i-1],power=r.t/r.max
+    if(r.s!==q.s||sq(r.x-q.x)+sq(r.y-q.y)>sq(36))continue
     c.globalAlpha=power
     line(q.x,q.y,r.x,r.y,f,w*power*r.s)
    }
   }
  }
- for(let q of S.echoes){c.globalAlpha=q.t*.67;hero(q.x,q.y,q.a,1,true)}
+ c.globalCompositeOperation='source-over'
+ for(const q of S.echoes){
+  if(dist(q,p)<38)continue
+  c.globalAlpha=.24*q.t/q.max
+  under(q.x,q.y,q.a,()=>{
+   const color=S.rig?'#cfa2ff':'#89f6ff'
+   poly(S.rig?'M-47 -25L27 -14 42 0 27 14 -47 25 -19 0Z':
+    'M-38 -26L-3 -15 46 -14 31 -8 20 0 31 8 46 14 -3 15 -38 26 -18 0Z',
+    S.rig?'#995ffc':'#16bdeb',color,2)
+  })
+ }
  c.restore()
 }
 function effects(){
@@ -90,7 +101,26 @@ function effects(){
  }
  c.restore()
 }
+function drawRiftScout(d){
+ under(d.x,d.y,d.rot,()=>{
+  const ready=clamp(1-d.fire/.62)
+  for(const z of [-1,1])under(-4,0,-.08-.2*ready+.06*sin(d.age*5),()=>{
+   line(-10,-17,-62,-17,grad(-62,0,-10,0,'#7e48ff00','#ce79ff'),4)
+   poly('M-33 -29L-9 -34 26 -16 32 -6 -9 -9 -27 -18 -13 -21Z',wardenSteel(0,-34,0,-6),'#100c1c',2)
+   poly('M-33 -29L-9 -34 26 -16 32 -6 19 -13 -9 -29Z',wardenGold(-22,-34,22,-9),'#462035',1)
+   line(-11,-22,10,-16,'#f7afff',2)
+   bolt(-6,-14,3)
+  },1,z)
+  poly('M-33 0L-1 -17 34 0 -1 17Z',wardenGold(-6,-17,9,17),'#160e26',2)
+  poly('M-21 0L-1 -13 28 0 -1 13Z','#1b0c2e')
+  const hue=d.hit>0||ready>0?'#ff5829':'#cb5fff'
+  light(5,0,24+ready*23,hue)
+  poly('M-7 0L2 -7 18 0 2 7Z','#fff1db',hue,2)
+  if(ready>0)line(28,0,41+72*ready,0,'#ff775eaf',1.8)
+ })
+}
 function draw(){
+ if(endScreen()){drawEnding();return}
  c.save()
  if(S.finale)focusCamera(S.finale)
  if(S.level>=3)v6Backdrop(S.level)
@@ -104,7 +134,8 @@ function draw(){
  for(let d of S.drones){
   if(d.age<0)continue
   shade(d.x,d.y+21,65,30)
-  if(d.v6)drawEscort(d);else if(d.ice)iceScout(d)
+  if(d.v6&&S.level===5)drawRiftScout(d)
+  else if(d.v6)drawEscort(d);else if(d.ice)iceScout(d)
   else under(d.x,d.y,d.rot,()=>{
    stamp('scout')
    if(d.hit>0)light(2,0,33,'#ff832a')
@@ -120,7 +151,13 @@ function draw(){
   jetTrail()
   if(S.focus)ghostTrails()
   if(p.absorb>0)light(p.x,p.y,115,S.rig?'#9760fa':'#03b6e7')
-  hero(p.x,p.y,p.angle)
+  // A moving cyan chevron picks out the pilot against the Warden's gold armour.
+  if(b?.kind==='nullwarden'&&S.scene==='duel'&&dist(p,b)<345){
+   shade(p.x,p.y,92,77,.9)
+   under(p.x,p.y-58+3*sin(S.t*5),0,()=>{
+    poly('M-13 -8L0 -3 13 -8 0 6Z','#8fffff','#031123',2.5)
+   })
+  }
   if(p.absorb>0){
    for(let i=0;i<4;i++){
     let a=TAU*i/4+S.t*11
@@ -140,9 +177,12 @@ function draw(){
  }
  c.restore()
  drawMissiles()
+ // Bloom, homing trails and the lance's deflection flash stay behind the
+ // armour. The pilot and the incoming hostile rounds keep their silhouettes.
+ drawShards();effects()
+ if(p.hp>0)hero(p.x,p.y,p.angle)
  if(S.rig)slashFX()
  if(S.beam)fireBeam(S.beam)
- drawShards();effects()
  for(let q of S.red)under(q.x,q.y,atan2(q.vy,q.vx),()=>stamp('orb'))
  if(p.hp>0){
   circle(p.x,p.y,5.2,'#002b37');circle(p.x,p.y,3.5,'#19f8ff');circle(p.x,p.y,1.7,'#fff')

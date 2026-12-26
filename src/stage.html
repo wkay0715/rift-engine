@@ -7,9 +7,10 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#050609;overflow:hidden}
 body{display:grid;place-items:center;color:#def;font:600 16px 'Microsoft YaHei',sans-serif}
 #game{display:block;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);touch-action:none;user-select:none;outline:0}
-#loading{position:absolute;letter-spacing:.4em;color:#c5ecff;text-align:center;max-width:90vw}\n@media (max-width:700px){body{font-size:12px}#game{width:100vw;height:56.25vw;max-height:100vh}#loading{letter-spacing:.18em;font-size:12px}}\n@media (max-aspect-ratio:3/4){#game{width:100vw;height:auto;max-height:100vh}}
+#loading{position:absolute;letter-spacing:.4em;color:#c5ecff;text-align:center;max-width:90vw}
+@media (max-width:700px){body{font-size:12px}#loading{letter-spacing:.18em;font-size:12px}}
 </style></head><body>
-<canvas id="game" width="1600" height="900" tabindex="0" aria-label="裂隙引擎 V7 最终版。1、2 选择机甲，回车出击，G 进入车库，V 继续存档，B、3、4、5 直达第二至第五关，WASD 或方向键移动，空格冲刺吸弹，E 键反击，1、2、3 选择改装，Esc 暂停。"></canvas><div id="loading">正在启动引擎</div>
+<canvas id="game" width="1600" height="900" tabindex="0" aria-label="裂隙引擎 V7 五境远征。A、D 选择机甲，回车开始战役，数字 1 至 5 单关挑战，G 进入车库，V 继续存档。WASD 或方向键移动，空格冲刺吸弹，E 反击，1 至 3 选择改装，Esc 暂停，暂停后 Q 返回主菜单。L 切换音乐，M 静音。"></canvas><div id="loading">正在启动引擎</div>
 <script>
 "use strict";
 const floorImg = new Image();
@@ -17,6 +18,7 @@ floorImg.src="data:image/webp;base64,__PLATE__";
 const iceImg=new Image();
 iceImg.src="data:image/webp;base64,__ICE__";
 const trackData='__SOUND__';
+const tracks=['__MENU__','__FORGE__','__ICE_MUSIC__','__WASTES__','__ARMADA__','__WARDEN__','__ARRIVAL__'];
 __CODE__
 </script>
 </body></html>

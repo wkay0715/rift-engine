@@ -3,19 +3,27 @@
   "modules": [
     "engine", "save", "systems", "campaign", "shadow", "battle", "frost", "encounter",
     "models", "iceArt", "render", "vfx", "ui", "garage", "hangar", "vault",
-    "v6", "v6Art", "worlds", "input"
+    "v6", "v6Art", "worlds", "music", "epilogue", "input"
   ],
   "assets": {
     "__PLATE__": "foundry.webp",
     "__ICE__": "station.webp",
-    "__SOUND__": "fx.mp3"
+    "__SOUND__": "fx.mp3",
+    "__MENU__": "menu.mp3",
+    "__FORGE__": "forge.mp3",
+    "__ICE_MUSIC__": "ice.mp3",
+    "__WASTES__": "wastes.mp3",
+    "__ARMADA__": "armada.mp3",
+    "__WARDEN__": "warden.mp3",
+    "__ARRIVAL__": "arrival.mp3"
   },
   "tests": {
     "mechanics": "mechanics.cjs",
     "encounters": "v6-logic.cjs",
     "campaign": "v6.cjs",
     "input": "v6-input.cjs",
-    "v7": "v7.cjs"
+    "v7": "v7.cjs",
+    "save": "v6-save.cjs"
   }
 }
 

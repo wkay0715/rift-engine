@@ -4,7 +4,7 @@ const worlds={}
 function worldLayer(drawLayer){
  const image=document.createElement('canvas'),screen=c
  image.width=W;image.height=H
- c=image.getContext('2d')
+ c=image.getContext('2d',{willReadFrequently:true})
  try{drawLayer()}finally{c=screen}
  return image
 }
@@ -245,11 +245,225 @@ function fleetBackdrop(){
  })
  rect(0,0,W,H,grad(0,0,0,900,'#00011275','#00011500','#01092200','#01041773'))
 }
+// V. The sunken observatory. Project the limits of the playable deck onto
+// the stone dais, leaving a small bevel outside the player's collision area.
+const graveEdge=[[112,307],[352,98],[1248,98],[1488,307],[1488,593],[1248,802],[352,802],[112,593]]
+const graveDeck='M'+graveEdge.map(([x,y])=>x+' '+y).join('L')+'Z'
+const graveRifts=[[137,751,-.76],[1454,144,-.66]]
+
+function graveSky(rand){
+ rect(0,0,W,H,grad(0,0,W,H,'#070718','#261432','#151532','#0e0820'))
+ for(const [x,y,a] of graveRifts)under(x,y,a,()=>{
+  // Twin wounds in the sky. The dark chasm separates two turbulent banks.
+  for(let j=0;j<136;j++)under(rand(-342,305),rand(-118,115),rand(-.22,.22),()=>{
+   c.globalAlpha=rand(.04,.27)
+   light(0,0,rand(43,240),j%4?'#934ddd':'#695cfa')
+  },1,rand(.12,.62))
+  const lip='M-372 33Q-197 0 -125 2L-76 -12 -9 -8 63 -21 108 -15 196 -22 232 -15 327 -32'
+  for(const [w,color] of [[89,'#713ace42'],[38,'#bc6df554'],[22,'#e9c2ff8a'],[18,'#190d35'],[12,'#09051e']])
+   poly(lip,null,color,w)
+  for(let i=0;i<126;i++){
+   const u=rand(-330,260),v=(i%2?1:-1)*rand(12,100)-u*.06
+   c.beginPath();c.moveTo(u,v)
+   c.quadraticCurveTo(u+rand(38,71),v+rand(-11,8),u+rand(82,230),v*.72-12)
+   c.strokeStyle=i%6?'#d495ff24':'#17062155';c.lineWidth=rand(.4,2.5);c.stroke()
+  }
+  for(let i=0;i<76;i++){
+   const u=rand(-310,291),v=rand(-112,92)
+   under(u,v,rand(0,TAU),()=>{
+    poly('M-4 -5L11 -8 3 4 -6 7Z','#100c22','#a892d858',.5)
+    line(-4,-5,10,-8,'#e8ccf273')
+   },rand(.18,1.75),rand(.2,1))
+  }
+ })
+ for(let i=0;i<1540;i++){
+  const x=rand(0,W),y=rand(0,H)
+  if(i%109===0)flare(x,y,rand(3,9),'#d6abfb')
+  else rect(x,y,rand(.45,1.7),rand(.6,1.6),i%3?'#c1b2ee7e':'#ffeeddd9')
+ }
+ // An eclipsed star, its broken equatorial ring and a smaller, cold moon.
+ under(151,132,-.31,()=>{
+  light(0,0,185,'#fc9543')
+  for(let j=0;j<50;j++)under(0,0,rand(0,TAU),()=>{
+   line(80,0,rand(85,130),2,'#ffcb824f',rand(.3,1.3))
+  })
+  for(const [w,tint] of [[20,'#ea685359'],[6,'#ffa562b8'],[2,'#ffe3ac']])circle(0,0,84,tint,w)
+  circle(0,0,83,grad(-53,-83,38,96,'#4b2341','#100f25','#070718','#07071a'))
+  under(0,0,0,()=>{
+   for(let i=0;i<46;i++)if(i%9>0){
+    const a=i*TAU/46
+    circle(0,0,148,'#160e20',18,a,a+.125)
+    circle(0,0,142,'#c88c68',3,a,a+.131)
+    circle(0,0,154,'#625065',5,a,a+.126)
+   }
+   circle(0,0,167,'#eacda97a',1.6)
+  },1,.31)
+  circle(0,0,80,'#100b20',0,PI,TAU)
+  flare(72,-42,23,'#f09b45')
+ })
+ under(1448,796,.44,()=>{
+  light(0,0,218,'#563a99')
+  circle(0,0,136,grad(-120,0,-62,88,'#bea6da','#644c83','#2d2149','#0b0b20'))
+  c.save();c.clip()
+  for(let i=0;i<130;i++){
+   const x=rand(-149,138),y=rand(-147,48),r=rand(1,13)
+   circle(x,y,r,'#0c0a222b');circle(x,y,r,'#e4e3fd24',1,.2,2.6)
+  }
+  c.restore();circle(0,0,136,'#c6abe4',2,PI,PI*1.72)
+ })
+}
+
+function gravePillar(x,y,a,k){
+ under(x,y,a,()=>{
+  // Split obelisk in three planes, with sections hanging in the fissure.
+  const basalt=grad(-36,0,36,0,'#846484','#2a2841','#17132e','#08071b')
+  poly('M-43 77L-29 61 -27 -17 -7 -35 13 -19 30 -39 35 58 47 74 17 115 -22 104Z',basalt,'#090921',3)
+  poly('M-26 -35L-29 -97 -3 -158 21 -111 30 -52 10 -34 -9 -48Z',basalt,'#110f27',2)
+  poly('M-29 -97L-3 -158 -9 -48 -26 -35Z','#826078',null)
+  poly('M35 58L30 -39 13 -19 13 73 23 93Z','#060615',null)
+  poly('M-28 -19L-6 -37 13 -21 30 -41',null,'#be89ff',2.5)
+  for(let v of [-96,37,70]){
+   rect(-35,v,70,10,grad(-32,0,33,0,'#fbcd87','#775447','#36203c','#926346'))
+   line(-31,v+2,20,v+2,'#ffe3a698')
+   rect(-35,v+9,70,4,'#100d21')
+  }
+  poly('M-8 -7L0 -16 10 -7 1 20Z','#0f0c19','#c8905a',1.6)
+  line(1,-8,1,8,'#ffe4ab',1.6)
+  for(let z of [-1,1])line(z*17,3,z*17,34,'#ad8354',1)
+  under(-8,-34,-.41,()=>{light(0,0,31,'#8557ea')},1,.43)
+ },k,k)
+}
+
+function gravePavement(rand){
+ const field=poly(graveDeck,grad(0,84,0,807,'#28233b','#16182e','#131327','#201931','#0b0c1e'),null)
+ c.save();c.clip(field)
+ // Staggered slate, beveled at the top. Hairline gold repairs, not attack lines.
+ for(let row=-1;row<10;row++)for(let col=-1;col<10;col++){
+  under(800+(col-4)*183+(row%2)*91.5,450+(row-4)*92,0,()=>{
+   poly('M-90 -29L-57 -45H57L90 -29V29L57 45H-57L-90 29Z',rand()>.5?'#9676b115':'#04051328','#09091aa1',2)
+   poly('M-89 18V-28L-56 -44H56L88 -28',null,'#c7a0e22b',1.3)
+   const diamond='M90 29L124 46 90 63 56 46Z'
+   poly(diamond,'#16162a','#80638947',1.2)
+   if(rand()<.34)poly('M-90 -28L-41 -8 -12 -11 4 12 44 24 56 45',null,'#bf9d6842',1)
+   if(rand()<.31)for(let v of [-1,1])line(v*69,-20,v*69,20,'#99819327',2)
+  })
+ }
+ // Twin recessed star charts. Concentric diamonds and an eight-point compass
+ // in low relief distinguish this platform from the fleet's metal launch pads.
+ under(800,450,0,()=>{
+  for(let r of [133,149,335,373,384,533,584]){
+   const d='M0 -'+r+'L'+r+' 0 0 '+r+' -'+r+' 0Z'
+   poly(d,null,'#0a0a1db8',r===373?19:8)
+   poly(d,null,r===373?'#886a5966':'#9c90b145',2)
+   if(r===373)for(let j=0;j<4;j++)under(0,0,j*PI/2,()=>{
+    for(let i=1;i<30;i++){
+     const u=i*r/30,z=i%5?2:5
+     line(u-z,u-r+z,u+z,u-r-z,'#dcb58466',2)
+    }
+   })
+  }
+  for(let j=0;j<8;j++)under(0,0,j*PI/4,()=>{
+   const len=j%2?193:302
+   poly('M0 -'+len+'L46 -70 0 -32 -46 -70Z','#29233cba','#68556a88',2)
+   poly('M0 -'+len+'L0 -32 46 -70Z','#12122aad',null)
+   line(0,-len+33,0,-67,'#bfa27557',2)
+   poly('M0 -111L7 -85 0 -75 -7 -85Z','#9276586b',null)
+  })
+  for(let r of [49,42,26])under(0,0,PI/4,()=>{
+   rect(-r,-r,r*2,r*2,r===42?'#181526':'#72564657')
+  })
+ },1,.545)
+ // Remnants of two buried gates at the far sides.
+ for(let z of [-1,1])under(800,450,0,()=>{
+  poly('M604 -210L462 -90 422 0 462 90 604 210',null,'#08081777',24)
+  for(let v of [-1,1])under(0,0,0,()=>{
+   poly('M611 -211L463 -88 424 0',null,'#b7a4bd38',2)
+   for(let i=0;i<8;i++)under(490+i*16,-93-i*13,-.685,()=>{
+    rect(-7,-8,14,18,'#382c426b');rect(-4,-2,8,4,'#ba996e4a')
+   })
+  },1,v)
+  poly('M439 0L528 -44 617 0 528 44Z','#0b0c1e88','#78647e75',2)
+  for(let x of [501,521,541])poly('M'+x+' -12l10 12 -10 12',null,'#ad87626c',3)
+ },z,1)
+ for(let i=0;i<85;i++)under(rand(118,1490),rand(115,788),rand(-.3,.4),()=>{
+  c.globalAlpha=rand(.025,.15);light(0,0,rand(51,263),i%3?'#7761ad':'#d18b64')
+ },1,rand(.13,.52))
+ scratch(rand,116,98,1372,711,5300,'#b8a1e41a')
+ rect(90,80,1420,750,grad(90,450,1500,450,'#140d27a8','#090b1e1a','#100f2211','#21152a71'))
+ c.restore()
+}
+
+function graveBackdrop(){
+ const rand=prng(50517)
+ graveSky(rand)
+ // The toppled colonnade sits *behind* the ledge, never inside the fight.
+ for(const args of [
+  [30,292,-.5,.86],[308,63,.44,.62],[1329,72,-.52,.56],
+  [1566,285,.54,1.08],[1533,681,-.56,.67],[1268,867,.29,.69],
+  [63,580,-.4,.87],[188,826,-.42,.84],[296,839,.31,.48]
+ ])gravePillar(...args)
+ for(let i=0;i<195;i++){
+  const x=rand(-14,1610),y=rand(-16,923),r=rand(.08,.57)
+  under(x,y,rand(0,TAU),()=>{
+   poly('M-32 -34L-1 -44 21 -14 20 31 -8 46 -27 21Z','#0e0a1e','#070818',2)
+   poly('M-32 -34L-1 -44 21 -14 -19 -10Z','#806684',null)
+   poly('M-32 -34L-19 -10 -8 46 -27 21Z','#42344b',null)
+  },r,r)
+ }
+ for(let j=6;j>0;j--)under(0,j*7,0,()=>poly(graveDeck,'#0c0c19',j%3?'#191228':'#69465f',9))
+ poly(graveDeck,null,'#0d0c19',48)
+ poly(graveDeck,null,'#6f5760',32)
+ poly(graveDeck,null,'#1d1931',28)
+ gravePavement(rand)
+ // Follow each of the eight sides so the luminous lip marks the true edge.
+ graveEdge.forEach(([x,y],i)=>{
+  const [X,Y]=graveEdge[(i+1)%8],len=hypot(X-x,Y-y),n=round(len/69),d=len/n
+  under(x,y,atan2(Y-y,X-x),()=>{
+   for(let k=0;k<n;k++)under((k+.5)*d,0,0,()=>{
+    poly('M-31 -17H31L28 -1 20 7H-20L-28 -1Z',grad(0,-17,0,7,'#856849','#4c3341','#22192d','#735865'),'#0e0b1c',2)
+    rect(-25,-11,50,8,'#090b1a');rect(-19,-8,38,2,k%4?'#906a50':'#c69860')
+    if(k%4===0)poly('M0 -20L10 -8 0 3 -10 -8Z','#6f4b5a','#ecbf79',1.5)
+   },d/64,1)
+   line(0,6,len,6,'#d3ad7ca8',1.6)
+   line(0,10,len,10,'#87719880')
+  })
+ })
+ rect(0,0,W,H,grad(0,0,0,92,'#05051add','#08091800'))
+ rect(0,0,W,H,grad(0,814,0,900,'#09061700','#060619dc'))
+}
+
+let graveSkyMask
+function graveMotion(t){
+ // Only short glints and embers move. Both currents stay outside deckPoint.
+ if(!graveSkyMask)graveSkyMask=new Path2D('M0 0H1600V900H0Z'+graveDeck)
+ c.save();c.clip(graveSkyMask,'evenodd')
+ for(const [x,y,a] of graveRifts)under(x,y,a,()=>{
+  c.globalCompositeOperation='lighter'
+  for(let i=0;i<19;i++){
+   const u=(t*(39+i%5*9)+i*101)%487-244
+   const v=(i%2?1:-1)*(19+i%4*5)-u*.063-7+sin(u*.03+t+i)*4
+   const fade=1-sq(u/245)
+   c.globalAlpha=fade*.53
+   line(u-14,v+2,u,v,'#c78bff',.7+i%2)
+   rect(u,v,2,1.6,'#ffe7c9')
+  }
+  c.globalAlpha=.3+.12*sin(t*1.56)
+  light(6,-17,94,'#e28fff')
+ },1,.84)
+ c.restore()
+ for(let i=0;i<46;i++){
+  const x=48+(i*197)%1498+sin(i+t*.33)*15,y=810-((159*i+t*(9+i%8))%737)
+  const s=sin(i+t*1.08)
+  if(s>0)line(x,y,x+1.2,y-2.8,i%4?'#dfb47a6b':'#c6bbff70',s*1.42)
+ }
+}
+
 function v6Backdrop(level){
  const city=level===3
- if(!worlds[level])worlds[level]=worldLayer(city?desertBackdrop:fleetBackdrop)
+ if(!worlds[level])worlds[level]=worldLayer(level===5?graveBackdrop:city?desertBackdrop:fleetBackdrop)
  c.drawImage(worlds[level],0,0)
  const t=S.t
+ if(level===5){graveMotion(t);return}
  if(city){
   for(let z of [-1,1])under(800,463+165*z,-.032,()=>{
    for(let i=-13;i<=13;i++){

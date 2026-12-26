@@ -12,14 +12,15 @@ let S,p,b,keys=new Set(),mouse={x:-100,y:-100,down:false,seen:false},buttons=[],
 let audioContext,samplePack
 // Only decode and play regions of the embedded Sound effects recording.
 function unlock(){
- if(muted)return
+ if(muted||document.hidden)return
  try{
   if(!audioContext){
    audioContext=new AudioContext()
    const bytes=Uint8Array.from(atob(trackData),v=>v.charCodeAt(0))
    audioContext.decodeAudioData(bytes.buffer).then(buf=>samplePack=buf).catch(()=>{})
   }
-  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})
+  // Request resume inside a user gesture, even during a queued suspend.
+  audioContext.resume().catch(()=>{})
  }catch{}
 }
 const cues={
@@ -37,7 +38,9 @@ function sound(name,factor=1,rate=1){
  gain.gain.setValueAtTime(amp*factor,end-min(.12,(end-t)*.32));gain.gain.linearRampToValueAtTime(0,end)
  src.connect(gain).connect(audioContext.destination);src.start(t,off,len);src.onended=()=>{gain.disconnect();src.disconnect()}
 }
-function quitAudio(){if(audioContext?.state==='running')audioContext.suspend().catch(()=>{})}
+function quitAudio(){
+ if(audioContext)audioContext.suspend().catch(()=>{})
+}
 const HP=10,MAXB=13800,RECHARGE=1.08,STEP=1/120
 function makeBoss(x=1160,y=306){
  return {x,y,ax:x,life:MAXB,mark:MAXB,phase:1,open:0,clock:0,rot:.1,fan:0,charge:0,kick:0,hit:0,seq:0,next:0,entry:1,lock:null,cuts:0,heading:0,broken:0,priority:null,plates:Array.from({length:6},(_,i)=>({i,plate:true,x,y,hp:PLATE_HP,hit:0}))}

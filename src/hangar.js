@@ -1,11 +1,15 @@
 const BAYS=[{x:97,w:682},{x:821,w:682}]
+const stageButtons=[10,3,6,7,9]
 const launchButtons=[
- [2,40,687,350,76],[3,400,687,240,76],[6,650,687,240,76],[7,900,687,240,76],[9,1150,687,350,76],
+ [2,86,682,218,73],...stageButtons.map((id,i)=>[id,335+i*236,682,218,73]),
  [4,1240,65,250,66],[5,956,65,249,66],[8,744,65,183,66]
 ]
 function hangarAt(x,y){
  if(y>=206&&y<642)return BAYS.findIndex(r=>x>r.x&&x<r.x+r.w)
- for(const [i,l,t,w,h] of launchButtons)if((i!==8||profile.campaign&&profile.practice)&&x>l&&x<l+w+13&&y>t&&y<t+h)return i
+ for(const [i,l,t,w,h] of launchButtons){
+  const dx=x-l-14*(1-(y-t)/h)
+  if((i!==8||profile.campaign&&profile.practice)&&dx>=0&&dx<=w&&y>=t&&y<=t+h)return i
+ }
  return -1
 }
 function hangar(){
@@ -26,13 +30,20 @@ function hangar(){
  for(const [id,x,y,w,h] of launchButtons){
   const active=over===id,disabled=id===5&&!checkpoint||id===8&&(!profile.campaign||!profile.practice)
   if(id===8&&disabled)continue
-  const labels={2:'ENTER  连续出击  01→05',3:'2    冰封空间站',6:'3    废土机械城',7:'4    深空舰队',9:'5    裂隙坟场',4:'G    机甲车库',5:checkpoint?'V    继续  0'+checkpoint.level+' 关':'V    暂无续关',8:'N   挑战 0'+profile.practice?.level}
-  const color=disabled?'#607188':id===2?tint:id===6?'#ffc583':id===7?'#d5afff':id===9?'#d58cff':id===4?'#e7f8ff':cyan
+  const level=stageButtons.indexOf(id)+1
+  const labels={2:'开始游戏',4:'G    机甲车库',5:checkpoint?'V    继续  0'+checkpoint.level+' 关':'V    暂无续关',8:'N   挑战 0'+profile.practice?.level}
+  const color=disabled?'#607188':id===2?tint:level?STAGES[level].color:id===4?'#e7f8ff':cyan
   slant(x,y,w,h,id===2?(active?'white':tint):active&&!disabled?'#22425d':'#0b1726ec',color,14)
-  if(id===2){c.fillStyle=ink;c.textAlign='center';c.font='900 21px '+uiFont;c.fillText(labels[id],x+w/2+7,y+47)}
+  if(id===2){c.fillStyle=ink;c.textAlign='center';c.font='900 25px '+uiFont;c.fillText(labels[id],x+w/2+7,y+45)}
+  else if(level){
+   slant(x+22,y+18,35,37,color+'20',null,7)
+   txt(String(level),x+43,y+45,23,color)
+   txt(STAGES[level].name,x+132,y+44,21,active?'#fff':color)
+   if(profile.clears[level-1])line(x+160,y+h-4,x+207,y+h-4,color,3)
+  }
   else txt(labels[id],x+w/2+7,y+h/2+8,22,color)
  }
- txt('1 / 2   选择机甲',102,181,18,'#cddeef','left')
+ txt('A / D    选择机甲',102,181,18,'#cddeef','left')
  txt('资源  '+profile.credits+'      /      首领战绩  '+wonCount()+' / 5      /      '+(storageOK?'已启用本地存档':'本页临时进度'),1495,181,17,storageOK?'#bdcede':'#ffbf8b','right')
  line(103,193,1496,193,'#485266',1)
  for(let i=0;i<2;i++)under(BAYS[i].x,206,0,()=>{
@@ -58,18 +69,22 @@ function hangar(){
   txt(i?'近战   /   能量双刃':'远程   /   自动双炮',205,327,21,f,'left')
   txt(i?'近身挥斩，远距飞刃。满能量按 E 锁敌突进。':'自动锁敌连射。满能量按 E 释放反击光炮。',47,387,22,'#e2e9f7','left',500)
  })
- txt('全战役   ·   保留改装与关卡进度',331,799,17,'#a5bcce')
- txt('单关挑战    /    任选两项改装，独立保存进度',1040,799,17,'#a5bcce')
+ txt('回车   ·   五关战役',196,794,17,'#a5bcce')
+ line(340,787,701,787,'#25394d');line(1134,787,1495,787,'#25394d')
+ txt('单关挑战     /     点击关卡或按数字 1 至 5',917,794,17,'#a5bcce')
  txt('WASD  移动       空格  冲刺吸弹       E / 右键  反击回血',800,864,20,'#d5e6f9')
- txt('M  音效'+(muted?'关':'开')+'    F  全屏',1492,864,16,'#b8cede','right')
+ nowPlaying()
+ txt('M  '+(muted?'已静音':'声音开')+'      F  全屏',1492,864,17,'#b8cede','right')
+}
+function summaryButtons(){
+ const list=[['KeyQ','Q    返回主菜单'],['KeyR','R    重开战役']]
+ if(S.mode!=='pause')list.push(['KeyG','G    机甲车库'])
+ else if(S.level>1&&S.picks.length===2&&!S.finale)list.push(['KeyT','T    重试本关'])
+ return list.map(([k,s],i)=>[k,s,678+284*(i-(list.length-1)/2)])
 }
 function summaryAction(x,y){
  if(y>=621&&y<=696&&x>=548&&x<=1056)return 'Enter'
- if(y>=730&&y<=791){
-  if(x>=377&&x<=630)return 'KeyR'
-  if(x>=679&&x<=918)return 'KeyC'
-  if(x>=976&&x<=1218)return S.mode==='pause'?'KeyT':'KeyG'
- }
+ if(y>=731&&y<=788)for(const [k,,l] of summaryButtons())if(x>=l&&x<=l+243)return k
  return ''
 }
 function summaryUI(){
@@ -90,18 +105,19 @@ function summaryUI(){
  const n=k=>full?sum(k):S[k]
  const stats=[['用时',timeText(full?sum('elapsed'):paused?S.elapsed:S.finalTime)],['吸弹',n('absorbed')],['完美闪避',n('perfects')],['反击',n('beams')]]
  if(full)stats.push(['冰矛反弹',sum('returned')])
- else stats.push([['','月甲击破','冰矛反弹','节段击破','护盾击破'][S.level],S.level===2?S.returned:S.level===5?(b?.cracked?1:0):b?.broken||0])
+ else stats.push([['','月甲击破','冰矛反弹','节段击破','护盾击破','断锚数'][S.level],S.level===2?S.returned:S.level===4?(b?.cracked?1:0):S.level===5?b?.anchorBreaks||0:b?.broken||0])
  stats.forEach(([a,v],i)=>{txt(a,356+i*222,418,18,'#afc4db');txt(String(v),356+i*222,462,32)})
  const mounted=loadout.flatMap((m,i)=>S.mods[i]?[m.name+'  '+m.brief(S.mods[i])]:[])
  txt(mounted.join('     /     ')||'本局尚未装配改装',800,514,19,'#deeafa')
  txt('本关  +'+S.rewardEarned+'      /      本次累计  +'+sum('reward')+'      /      余额  '+profile.credits+'      ·      '+(storageOK?'本地存档':'仅本页有效'),800,571,22,f)
  const prompt=paused?'继续':clear?'前往第 '+(S.level+1)+' 关':lost?'重试本关':S.shortRun?'再次挑战':'重新出击'
- slant(548,621,492,75,'#0c1b2a',f,16);txt('ENTER     '+prompt,800,668,27,f)
- for(const [x,key] of [[380,'R    从头出击'],[680,'C    更换机甲'],[980,paused?'T    重试本关':'G    机甲车库']]){
-  if(x===980&&paused&&(S.level===1||S.picks.length<2||S.finale))continue
-  slant(x,731,232,57,'#08111c','#516580',11);txt(key,x+121,767,20,'#d3e1f2')
+ const hot=summaryAction(mouse.x,mouse.y)
+ slant(548,621,492,75,hot==='Enter'?'#284159':'#0c1b2a',f,16);txt('回车     '+prompt,800,668,27,f)
+ for(const [k,key,x] of summaryButtons()){
+  slant(x,731,232,57,hot===k?'#1e364b':'#08111c',k==='KeyQ'?'#76d8ea':'#516580',11);txt(key,x+121,767,19,'#d3e1f2')
  }
  if(clear)txt('主菜单按 V 可从下一关开始',800,850,17,'#b9cce2')
+ if(paused)txt('当前曲目    '+cueNames[S.level]+'      /      L   音乐'+(musicOff?'关':'开')+'      M   '+(muted?'已静音':'声音开'),800,846,17,'#b9cce2')
 }
 
 

@@ -17,7 +17,13 @@ const STAGES=[
  {name:'裂隙坟场',boss:'零界看守',key:'fifth',reward:320,color:'#d58cff'}
 ]
 function flightRecord(){
- return {level:S.level,elapsed:S.finalTime,absorbed:S.absorbed,beams:S.beams,perfects:S.perfects,broken:b?.broken||0,returned:S.returned,reward:S.rewardEarned}
+ return {level:S.level,elapsed:S.finalTime,absorbed:S.absorbed,beams:S.beams,perfects:S.perfects,broken:b?.anchorBreaks??b?.broken??0,returned:S.returned,reward:S.rewardEarned}
+}
+function startChallenge(level){
+ if(level===1){
+  reset('play',S.rig)
+  S.shortRun=true
+ }else nextStation(true,false,level)
 }
 // A checkpoint is a stage boundary. Timers, enemies, HP and input are never serialized.
 function checkpoint(level){
@@ -60,7 +66,7 @@ function continueGame(){
   if(S.mode==='draft')S.draftTime=0
  }else if(S.mode==='clear')nextStation()
  else if(S.mode==='lost'&&S.level>1)nextStation(false,true)
- else if(S.mode==='won'&&S.shortRun)nextStation(true,false,S.level)
+ else if(['won','lost'].includes(S.mode)&&S.shortRun)startChallenge(S.level)
  else if(['lost','title','won'].includes(S.mode))reset('play',S.rig)
 }
 function campaignCompleteLeg(){
@@ -76,19 +82,23 @@ function campaignCompleteLeg(){
  S.records.push(flightRecord())
  // Commit the receipt, payout and next checkpoint in the same storage write.
  const more=level<5&&!S.shortRun
- profile[slot]=more?checkpoint(level+1):null
+ if(more)profile[slot]=checkpoint(level+1)
+ else if(profile[slot]?.runId===S.runId)profile[slot]=null
+ if(level===5)S.epilogue={time:0,skipped:false}
  if(!S.shortRun&&level===5){
   profile.stats.wins++;rigData().wins++
-  if(S.records.every(r=>r.elapsed>0)&&S.records.length===4){
+  if(S.records.every((r,i)=>r.elapsed>0&&r.level===i+1)&&S.records.length===STAGES.length-1){
    const full=S.records.reduce((s,r)=>s+r.elapsed,0)
+   S.newBest=!rigData().best||full<rigData().best
    rigData().best=min(rigData().best||Infinity,full)
   }
  }
  persistProfile(more?'战果与下一关已保存':'战果已保存')
 }
 function menuAction(key){
+ if(key==='KeyQ'){reset('title',S.rig);unlock();return}
  if(key==='KeyC'){reset('title',S.rig);unlock();return}
- if(key==='KeyG'&&S.mode!=='pause'){openGarage();return}
+ if(key==='KeyG'&&S.mode!=='pause'){openGarage();unlock();return}
  if(key==='KeyR'){unlock();reset('play',S.rig);return}
  if(key==='KeyT'&&['lost','pause'].includes(S.mode)&&S.level>1&&S.picks.length===2&&!S.finale){
   unlock();nextStation(false,true);return

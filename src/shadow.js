@@ -3,9 +3,9 @@ function shadowAttack(aim,manual){
  const a=manual?face(p,mouse):face(p,aim)
  let target=aim
  if(manual){
-  const options=b?.segments?[...b.segments.filter(q=>q.hp>0),b]:b?[b,...(b.plates||[])]:S.drones
+  const options=b?.kind==='nullwarden'?[b,...b.nodes,...b.mirrors]:b?.segments?[...b.segments.filter(q=>q.hp>0),b]:b?[b,...(b.plates||[])]:S.drones
   target=options.filter(v=>(v===b||v.hp>0)&&abs(diff(face(p,v),a))<.74).sort((u,v)=>dist(u,p)-dist(v,p))[0]
- }else if(b&&dist(p,b)<239&&dist(p,aim)>246)target=b
+ }else if(b&&b.kind!=='nullwarden'&&dist(p,b)<239&&dist(p,aim)>246)target=b
  const reach=target?dist(p,target):9999
  p.gun=1-p.gun;p.recoil[p.gun]=1;p.angle=a;S.fired++
  if(reach<=246){
@@ -32,6 +32,10 @@ function cutLanding(target){
   const spot=fitPoint(target.x+cos(a)*reach,target.y+sin(a)*reach)
   let cost=k*.42+max(0,reach-dist(spot,target))*1.5+max(0,99-dist(p,spot))*.13
   if(inIce(spot,true)||S.hazards.some(h=>hazardContains(h,spot)))cost+=15
+  if(b?.kind==='nullwarden'){
+   if(dist(spot,b)<172)cost+=40
+   if(b.riftPulse>1&&b.riftWarn<1&&riftContains(spot.x,spot.y,b.riftRadius+b.riftSpeed*(1-b.riftWarn)))cost+=15
+  }
   if(b?.lock){
    const h=b.lock,n=(spot.y-h.y)*cos(h.a)-(spot.x-h.x)*sin(h.a)
    if(CUT.lanes.some(l=>abs(l-n)<51))cost+=18

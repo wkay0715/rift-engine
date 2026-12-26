@@ -20,14 +20,32 @@ function under(x,y,a,fn,sx=1,sy=1){c.save();c.translate(x,y);c.rotate(a);c.scale
 function shade(x,y,rx,ry,alpha=.7){under(x,y,0,()=>{c.globalAlpha*=alpha;light(0,0,rx,'#000006')},1,ry/rx)}
 function bolt(x,y,r=3){circle(x,y+.7,r,'#e9d6bc');circle(x,y,r,'#17131c');circle(x-.4,y-.5,r*.65,'#60565d')}
 const sprites={}
+// The pilot and Frost's moving assemblies must survive loss of auxiliary
+// canvas surfaces. Keep their vector instructions and draw on the game canvas.
+function vectorPart(id,paint){sprites[id]={paint}}
 function cache(id,size,draw,scale=1.5){
- let img=document.createElement('canvas'),ctx=c
- img.width=img.height=round(size*scale)
- c=img.getContext('2d');c.scale(scale,scale);c.translate(size/2,size/2);draw();c=ctx
- sprites[id]={img,size}
+ // The temporary canvas is only a work surface. Keep an immutable image,
+ // like the station backdrop, instead of sampling a live canvas each frame.
+ const sheet=document.createElement('canvas'),previous=c
+ sheet.width=sheet.height=round(size*scale)
+ try{
+  c=sheet.getContext('2d',{willReadFrequently:true})
+  c.setTransform(scale,0,0,scale,sheet.width/2,sheet.height/2)
+  draw()
+ }finally{c=previous}
+ const part=sprites[id]={paint:draw,size}
+ sheet.toBlob(blob=>{
+  if(!blob||sprites[id]!==part)return
+  const img=new Image(),url=URL.createObjectURL(blob)
+  img.onload=()=>{part.img=img;URL.revokeObjectURL(url)}
+  img.onerror=()=>URL.revokeObjectURL(url)
+  img.src=url
+ },'image/png')
 }
 function stamp(id,x=0,y=0,k=1){
- const {img,size}=sprites[id],n=k*size
+ const part=sprites[id]
+ if(!part.img)return under(x,y,0,part.paint,k,k)
+ const {img,size}=part,n=k*size
  c.drawImage(img,x-n/2,y-n/2,n,n)
 }
 function createModels(){
@@ -168,7 +186,7 @@ function boss(){
 
 function pilotParts(){
  const pearl=()=>grad(-16,-12,9,14,'#848c9e','#e8effa','#fff','#94a0b6','#f5f0ec')
- cache('pilot',100,()=>{
+ vectorPart('pilot',()=>{
   for(let i of [-1,1])under(0,0,0,()=>{
    poly('M-28 7L-19 3 8 6 15 16 -21 22 -29 18Z','#27303f')
    poly('M-15 10L-3 13 7 20 -8 27 -44 33 -32 19Z',pearl())
@@ -183,20 +201,20 @@ function pilotParts(){
   poly('M7 -6L18 -9 26 -3 27 3 19 9 7 6 3 0Z',pearl())
   line(22,-5,23,5,'#0b1727',4);line(23,-4,24,4,cyan,1.9)
   bolt(-12,0,2)
- },3)
- cache('armCannon',98,()=>{
+ })
+ vectorPart('armCannon',()=>{
   c.translate(-24,0)
   poly('M1 -6L38 -4 58 -3 58 3 29 4 4 7Z','#17202c')
   line(26,-2,57,-2,'#f0f2ff',2);line(32,1,57,1,'#8694a3',1.5)
   poly('M-7 -4L6 -8 25 -5 34 0 22 6 3 8 -6 5Z',pearl())
   poly('M-5 3L11 0 22 5 9 8 -5 6Z','#596175','#151d2a',1)
   line(9,-5,23,-3,'#fff',1.5);bolt(2,1,2);line(19,3,29,1,'#272435',1.6)
- },3)
- cache('shin',75,()=>{
+ })
+ vectorPart('shin',()=>{
   poly('M-32 -5L-21 -3 -4 -8 15 -6 28 0 22 6 -4 8 -12 4 -31 4Z','#1c202b')
   poly('M-17 -5L3 -10 18 -8 22 -1 8 6 -11 4Z',pearl())
   line(-11,-3,5,-6,'#fff',2);line(-21,0,-8,-2,'#606976',3);bolt(14,-3,2)
- },3)
+ })
  cache('scout',112,()=>{
   circle(0,0,22,'#0b0d15');circle(0,0,20,'#7b7374',2)
   for(let i of [-1,1])under(0,0,0,()=>{

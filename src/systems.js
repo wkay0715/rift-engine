@@ -38,6 +38,7 @@ function equip(i){
 // intersects the pilot's actual hit disc within the next 145 ms.
 function isPerfectWindow(){
  if(p.immune>0||S.dodgeCD>0||!inFight()||S.beam||S.rush)return false
+ if(b?.kind==='nullwarden'&&riftIncoming())return true
  if(incomingLance()||S.hazards.some(h=>h.age<h.warning&&h.warning-h.age<=.145&&hazardContains(h,p)))return true
  const h=b?.lock
  if(h&&h.age>=CUT.warning-.145&&h.age<CUT.warning){
@@ -57,6 +58,14 @@ function perfectDodge(){
  S.perfects++;S.focus=FOCUS_TIME;S.dodgeCD=1.1
  S.ghost={x:p.x,y:p.y,a:p.angle,dx:p.dx,dy:p.dy,badgeY:p.y>450&&abs(p.x-800)<422?174:713}
  p.cap=min(2,p.cap+.5);charge(20)
+ if(b?.kind==='nullwarden'&&riftIncoming()){
+  // Cancel just this ring so slow motion cannot turn it into a second hit.
+  S.ghost.rift=true
+  b.riftPulse=b.riftWarn=0;b.exposed=max(b.exposed,2.5)
+  charge(30)
+  wave(b.x,b.y,314,'cyan',.56,6)
+  label(clamp(b.x,135,1465),clamp(b.y+97,155,744),'核心暴露   伤害 +50%','#95ffff',1.1)
+ }
  wave(p.x,p.y,165,'gold',.48,4);burst(p.x,p.y,42,'gold',502)
  sound('ready',1.5,1.37)
 }

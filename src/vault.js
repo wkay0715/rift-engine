@@ -64,19 +64,20 @@ function drawGarage(){
  slant(82,750,431,58,garageAt(mouse.x,mouse.y)===4?'#17293a':'#081522',accent,13);txt('ESC   返回机甲选择',298,786,19,accent)
  slant(543,750,431,58,'#081522','#8eb3cc',13);txt('X   导出存档 JSON',758,786,19,'#dcefff')
  slant(1004,750,431,58,'#081522','#8eb3cc',13);txt('I   导入存档 JSON',1219,786,19,'#dcefff')
- txt('ENTER   连续出击       V   继续存档       ·       可导入 V5 或 V7 备份',84,842,16,'#9bb2c8','left')
+ txt('回车   开始战役       V   继续存档       ·       支持 V5 至 V7 备份',84,850,16,'#9bb2c8','left')
+ txt('L  音乐'+(musicOff?'关':'开')+'      M  '+(muted?'已静音':'声音开'),1440,850,17,'#b9ccda','right')
 }
 
 function drawProgress(){
  txt('首领战绩    '+wonCount()+' / 5',704,569,22,'#fff','left')
  txt('五关通关  '+profile.stats.wins+' 次    ·    单关挑战全开放',1532,569,17,'#cddced','right')
  for(let i=0;i<5;i++){
-  const x=500+i*210,a=STAGES[i+1],wins=profile.clears[i],open=!i||profile.clears[i-1]>0||profile.campaign?.level===i+1
+  const x=697+i*170,a=STAGES[i+1],wins=profile.clears[i],open=!i||profile.clears[i-1]>0||profile.campaign?.level===i+1
   const k=wins?a.color:open?cyan:'#93a4b9'
-  slant(x,591,188,111,'#0c1727',k,9)
-  txt('0'+(i+1)+'    '+a.boss,x+99,622,21,k)
-  txt(a.name,x+99,652,17,'#dfeaff')
-  txt(wins?'击败 ×'+wins+(profile.best[i]?'   '+timeText(profile.best[i]):''):open?'战役已解锁':'战役待解锁',x+99,682,15,k)
+  slant(x,591,153,111,'#0c1727',k,9)
+  txt('0'+(i+1)+'  '+a.boss,x+81,622,19,k)
+  txt(a.name,x+81,652,17,'#dfeaff')
+  txt(wins?'×'+wins+(profile.best[i]?'   '+timeText(profile.best[i]):''):open?'战役已解锁':'战役待解锁',x+81,682,15,k)
  }
 }
 

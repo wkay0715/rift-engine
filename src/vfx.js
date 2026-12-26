@@ -44,12 +44,9 @@ function drawMissiles(){
 function ghostTrails(){
  let g=S.ghost,k=S.focus/FOCUS_TIME
  c.save();c.globalCompositeOperation='lighter'
- for(let i=0;i<4;i++){
-  let u=i*.22,x=lerp(g.x,p.x,u),y=lerp(g.y,p.y,u)
-  c.globalAlpha=k*(.29+.055*i)
-  hero(x,y,g.a,.94,true)
-  light(x,y,58,'#a242ff')
- }
+ // jetTrail already draws the afterimages. Only trace the perfect-dodge lane.
+ c.globalAlpha=k*.6
+ light(g.x,g.y,62,'#a242ff')
  c.globalAlpha=k
  for(let side of [-1,1]){
   const x=g.dy*side*32,y=-g.dx*side*32
@@ -70,8 +67,8 @@ function focusHUD(){
   for(let z of [-1,1]){
    line(z*170,0,z*233,0,'#e3bcff',2);line(z*178,5,z*207,5,'#ac7cfe',2)
   }
-  txt('完 美 闪 避',0,-3,25,'#fffbe7')
-  txt('能量 +20     冲刺 +½ 格',0,23,17,'#e4c5ff')
+  txt(S.ghost.rift?'穿 环 反 制':'完 美 闪 避',0,-3,25,S.ghost.rift?'#83ffff':'#fffbe7')
+  txt((S.ghost.rift?'能量 +50':'能量 +20')+'     冲刺 +½ 格',0,23,17,'#e4c5ff')
  })
  c.restore()
 }
@@ -116,6 +113,11 @@ function finishHUD(){
  c.fillStyle='#02060a';c.fillRect(0,0,W,h);c.fillRect(0,H-h,W,h)
  c.save();c.globalAlpha=n
  for(let i=0;i<3;i++)slant(59+14*i,H-42,7,19,'#ff7443',null,7)
+ if(b.kind==='nullwarden'){
+  txt('零 界 看 守     /     王 座 崩 塌',127,H-24,21,'#ffe6ac','left')
+  txt('断锚   '+b.anchorBreaks+' / 4      破镜   '+b.mirrorBreaks+'      完美闪避   '+S.perfects,1536,H-24,18,'#f1e5ff','right')
+  c.restore();return
+ }
  if(b.kind){
   txt(b.segments?'百 足     /     脊 椎 殉 爆':'天 罚     /     星 门 坍 缩',127,H-24,21,'#fff0cc','left')
   txt((b.segments?'断节  '+b.broken+' / 7':'轨道炮   '+b.pulses+' 发')+'      完美闪避   '+S.perfects,1536,H-24,18,'#dae5ee','right')

@@ -84,10 +84,11 @@ function tick(dt){
  if(S.scene==='warm'){if(S.level===2)icePatrol(worldDt);else if(S.level>=3)v6UpdateWarm(worldDt);else updateDrones(worldDt)}
  else if(S.scene==='entry'||S.scene==='open'){
   if(S.scene==='entry'){
-   b.y=lerp(-302,b.segments?397:320,ease(S.stageTime))
+   b.y=lerp(-302,b.segments?397:b.kind==='nullwarden'?431:320,ease(S.stageTime))
    if(S.stageTime>=1&&b.entry===0){b.entry=1;shake(8);sound('thud');wave(b.x,b.y,445,'gold',.56)}
   }else b.open=ease(S.stageTime/1.18)
   if(S.stageTime>1.62){b.entry=1;changeScene('duel');b.next=b.phase===2?.48:.85}
+  if(b.kind==='nullwarden')trackAnchors(dt)
  }else if(b.kind)tickNewBoss(worldDt)
  else if(b.frost)frostBoss(worldDt)
  else runBoss(worldDt)

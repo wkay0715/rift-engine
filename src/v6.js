@@ -1,8 +1,18 @@
 // Stage-specific actors. Input, bullets, missiles and hit tests are shared across the campaign.
 function v6NewBoss(level){
  const crawler=level===3,rift=level===5,life=crawler?13020:rift?19000:16200
- const actor={...makeBoss(crawler?1120:1110,-330),entry:0,plates:[],life,mark:life,maxLife:life,
-  kind:crawler?'centipede':rift?'nullwarden':'judgment',nodes:rift?Array.from({length:3},(_,i)=>({i,x:420+i*360,y:220+(i%2)*360,hp:900,max:900,alive:true})):[],mirrors:[],riftPulse:0,travel:0,pulses:0,volleys:0,volleysByPod:0,escorts:[],sorties:0,cracked:false}
+ const actor={...makeBoss(crawler?1120:rift?950:1110,-330),entry:0,plates:[],life,mark:life,maxLife:life,
+  kind:crawler?'centipede':rift?'nullwarden':'judgment',nodes:[],mirrors:[],riftPulse:0,
+  travel:0,pulses:0,volleys:0,volleysByPod:0,escorts:[],sorties:0,cracked:false}
+ if(rift){
+  // Only the Warden has a tethered crown. These are separate targets, not turrets.
+  Object.assign(actor,{anchorBreaks:0,anchorClock:0,mirrorBreaks:0,exposed:0,riftWarn:0,riftRadius:0,
+   riftGap:0,riftArc:0,riftX:actor.x,riftY:actor.y,riftSpeed:0,riftCount:0,coreOpen:false})
+  actor.nodes=Array.from({length:4},(_,i)=>({
+   i,anchor:true,alive:true,hp:570,max:570,hit:0,x:actor.x,y:actor.y,a:i*PI/2
+  }))
+  return actor
+ }
  if(crawler){
   actor.segments=Array.from({length:7},(_,i)=>({segment:true,i,hp:1460,max:1460,x:0,y:0,a:0,hit:0,broken:false}))
   actor.tailSpeed=1
@@ -13,7 +23,8 @@ function v6StartLevel(level){
  S.mode='play';S.clickLock=.3;S.wave=3;S.wait=0;changeScene('warm')
  p.x=level===3?315:340;p.y=level===3?632:556;p.angle=-.24;p.hp=p.mark=playerMaxHP()
  p.cap=2;p.energy=min(100,60+permanentEnergy());p.immune=1
- const spots=level===3?[[1000,260],[1260,474],[850,668]]:[[1080,244],[1335,398],[1010,618],[690,430]]
+ const spots=level===3?[[1000,260],[1260,474],[850,668]]:
+  level===5?[[894,231],[1250,453],[911,666],[610,422]]:[[1080,244],[1335,398],[1010,618],[690,430]]
  spots.forEach(([sx,sy],i)=>{
   const hp=level===3?215:235
   S.drones.push({v6:true,i,sx,sy,x:1820,y:sy,rot:PI,hp,max:hp,age:-i*.24,fire:1.32+i*.46,hit:0})
@@ -28,14 +39,15 @@ function v6UpdateWarm(dt){
   if(d.fire<=0){
    d.fire=2.2+d.i*.18;const n=S.level===3?2:3
    for(let j=-n;j<=n;j++)red(d.x,d.y,d.rot+j*.15,S.level===3?176:204)
-   pop(d.x,d.y,64,S.level===3?'orange':'ice');sound('shot',1.15,.66)
+   pop(d.x,d.y,64,S.level===3?'orange':S.level===5?'violet':'ice');sound('shot',1.15,.66)
   }
  }
  if(S.drones.length)return
  S.wait+=dt;if(S.wait<=.82)return
  clearHostiles();b=v6NewBoss(S.level);changeScene('entry')
  sound('charge',.93,S.level===3?.62:.54)
- notice(S.level===3?'百足接近    /    击破尾节可削弱扫尾，断节可消除侧炮':'天罚锁定    /    先击穿蓝色护盾，避开橙色炮线',4)
+ if(S.level===5)notice('零界看守降临    /    击破四枚相位锚，逐一解除切线',4)
+ else notice(S.level===3?'百足接近    /    击破尾节可削弱扫尾，断节可消除侧炮':'天罚锁定    /    先击穿蓝色护盾，避开橙色炮线',4)
 }
 // A joint is placed once per simulation step. Querying a target cannot move the boss.
 function trackSegments(dt){
@@ -172,22 +184,161 @@ function judgmentAttack(){
  }
  b.kick=1;b.volleys++;b.next=i===5?.74:1.36;sound('shot',1.54,.57)
 }
+// Phase I unbinds the anchors, II projects attack mirrors, III reverses the pulse.
+// Targets have independent health. Lock hysteresis keeps moving parts from fighting
+// over the reticle while the player flies along the middle of the arena.
+const WARDEN_GATE=[1,.66,.30,0]
+function lockWarden(){
+ const group=b.mirrors.length?b.mirrors:b.nodes
+ let chosen=null,best=Infinity
+ for(const q of group){
+  if(q.hp<=0)continue
+  const score=dist(p,q)-(b.priority===q?118:0)
+  if(score<best){best=score;chosen=q}
+ }
+ b.priority=chosen
+}
+function trackAnchors(dt){
+ // Keep each anchor on its telegraphed line until the cut resolves.
+ if(S.scene==='duel'&&!S.hazards.some(h=>h.anchor))b.anchorClock+=dt
+ const r=258+11*sin(b.anchorClock*1.9)
+ for(const q of b.nodes){
+  if(!q.alive)continue
+  q.hit=max(0,q.hit-dt)
+  q.a=b.anchorClock*.33+q.i*PI/2+.72
+  q.x=b.x+cos(q.a)*r;q.y=b.y+sin(q.a)*r*.72
+ }
+ lockWarden()
+}
+function beginRift(){
+ const final=b.phase===3,reverse=final&&b.riftCount%2===1
+ b.riftX=b.x;b.riftY=b.y
+ const angle=atan2((p.y-b.y)/.79,p.x-b.x)
+ b.riftGap=angle+(b.riftCount%2?-.54:.54)
+ b.riftArc=final?.31:.38
+ b.riftCount++
+ b.riftWarn=reverse?1.1:.78
+ b.riftRadius=reverse?1170:92
+ b.riftSpeed=(reverse?-1:1)*(final?553:b.phase===2?486:430)
+ b.riftPulse=b.riftWarn+1078/abs(b.riftSpeed)
+ b.next=b.riftPulse+.36
+ b.kick=1
+ sound('charge',1,.52)
+}
+// Ring collision, dash prediction and the safe landing search use the same ellipse.
+// A pulse has two diametrically opposite safe sectors. Their positions lock on cast.
+function riftContains(x,y,radius){
+ const dx=x-b.riftX,dy=(y-b.riftY)/.79
+ return abs(hypot(dx,dy)-radius)<=19&&abs(sin(atan2(dy,dx)-b.riftGap))>=sin(b.riftArc)
+}
+function riftIncoming(){
+ if(b?.kind!=='nullwarden'||b.riftPulse<=0||b.riftWarn>.145)return false
+ for(let i=0;i<=8;i++){
+  const t=.145*i/8
+  if(t<b.riftWarn||t>b.riftPulse)continue
+  if(riftContains(p.x+p.vx*t,p.y+p.vy*t,b.riftRadius+b.riftSpeed*(t-b.riftWarn)))return true
+ }
+ return false
+}
+function castRiftLines(){
+ // Phase I cuts are pinned to rotating anchors. Destroying a telegraph's source
+ // interrupts that cut. Later phases carve parallel alleys across the arena.
+ const a=face(b,p)+(b.riftCount%2?.64:-.64)
+ const alive=b.nodes.filter(q=>q.alive)
+ if(alive.length){
+  for(const q of alive){
+   const dir=face(q,p)+(q===b.priority?0:(q.i%2?1:-1)*.39)
+   warnLane('rift',q.x,q.y,dir,1.28,18)
+   S.hazards[S.hazards.length-1].anchor=q
+  }
+ }else if(b.phase===1){
+  wardenSalvo();return
+ }else{
+  const count=b.phase===3?2:1
+  for(let i=-count;i<=count;i++){
+   const d=i*164
+   warnLane('rift',p.x-sin(a)*d,p.y+cos(a)*d,a,1.22+abs(i)*.09,21)
+  }
+ }
+ sound('charge',.8,.8);b.next=2.02
+}
+function summonMirrors(){
+ const count=b.phase===3?3:2,life=count===3?6:5.3
+ b.mirrors=[]
+ for(let i=0;i<count;i++){
+  const side=i===0?-1:i===1?1:0
+  const x=side?b.x+side*347:b.x-72
+  const y=side?b.y+side*132:b.y+(b.y>423?-260:260)
+  const q={x:clamp(x,196,1404),y:clamp(y,163,735),mirror:true,
+   hp:145,max:145,life,fire:.9+i*.28,hit:0,side}
+  q.aim=face(q,p)
+  b.mirrors.push(q)
+  wave(q.x,q.y,109,'violet',.55,3)
+ }
+ lockWarden();sound('ready',.74,.64);b.next=life+.46
+}
+function wardenSalvo(){
+ const n=b.phase===3?44:32,aim=face(b,p)
+ for(let i=0;i<n;i++){
+  const a=aim+TAU*i/n
+  if(i%(n/4)>=n/4-2)continue
+  red(b.x+84*cos(a),b.y+67*sin(a),a,b.phase===3?255:211,.8)
+ }
+ for(const q of b.nodes)if(q.alive)red(q.x,q.y,face(q,p),190)
+ b.kick=1;b.volleys++;b.next=b.phase===3?1.18:1.54
+ pop(b.x,b.y,110,'violet');sound('shot',1.28,.65)
+}
 function nullwardenAttack(){
- const hard=b.phase>=2,i=b.seq++%4
- if(i===0){b.riftPulse=1.15;notice('虚空环收缩    /    紫色环：冲刺穿过或离开中心',2.2);sound('charge',.9,.42);b.next=2.1;return}
- if(i===1){for(const n of b.nodes)if(n.alive)warnLane('rift',n.x,n.y,(i%2)*PI/2,1.0,22);notice('裂隙切线    /    锚点周围是安全空隙',2.2);b.next=2.3;return}
- if(i===2){b.mirrors=[{x:b.x-180,y:b.y-80,life:3.2},{x:b.x+180,y:b.y+80,life:3.2}];notice('镜像分身    /    反击清除虚影    /    注意本体核心',2.2);b.next=3.1;return}
- for(let j=0;j<(hard?10:7);j++)red(b.x,b.y,j*TAU/(hard?10:7)+b.travel*.3,220,.8)
- b.next=1.5;pop(b.x,b.y,72,'violet')
+ const i=b.seq++%(b.phase===3?6:4)
+ // Open the last phase with an expanding and a returning wave so even
+ // a high-damage build sees the reversal before the three echoes appear.
+ if(b.phase===3){
+  if(i===0||i===1||i===4){beginRift();return}
+  if(i===5){castRiftLines();return}
+ }
+ if(i===0||i===4){beginRift();return}
+ if(i===1){castRiftLines();return}
+ if(i===2&&b.phase>=2){summonMirrors();return}
+ wardenSalvo()
 }
 function tickNullwarden(dt){
- b.riftPulse=max(0,b.riftPulse-dt);for(const m of b.mirrors)m.life-=dt;b.mirrors=b.mirrors.filter(m=>m.life>0)
- for(const n of b.nodes)if(n.alive)n.y+=sin(b.clock*1.8+n.i)*dt*20
-}function tickNewBoss(dt){
+ b.exposed=max(0,b.exposed-dt)
+ if(b.riftPulse>0){
+  const active=max(0,dt-b.riftWarn)
+  if(b.riftWarn>0&&b.riftWarn<=dt){
+   b.pulses++;sound('fire',.45,1.3);shake(4);wave(b.riftX,b.riftY,163,'violet',.46)
+  }
+  b.riftWarn=max(0,b.riftWarn-dt);b.riftPulse=max(0,b.riftPulse-dt)
+  b.riftRadius+=active*b.riftSpeed
+  if(active&&riftContains(p.x,p.y,b.riftRadius))takeHit(b.riftX,b.riftY)
+  if(S.scene!=='duel')return
+ }else if(!S.hazards.length&&!b.mirrors.length){
+  const t=b.clock
+  b.x=lerp(b.x,b.ax+sin(t*.65)*126,dt*1.7)
+  b.y=lerp(b.y,435+cos(t*.82)*84,dt*1.85)
+ }
+ for(const m of b.mirrors){
+  m.life-=dt;m.fire-=dt;m.hit=max(0,m.hit-dt)
+  if(m.life<=0){m.hp=0;pop(m.x,m.y,71,'violet');continue}
+  if(m.fire>.52)m.aim=face(m,p)
+  if(m.fire<=0){
+   m.fire=b.phase===3?1.25:1.55
+   for(let j=-2;j<=2;j++)red(m.x,m.y,m.aim+j*.18,b.phase===3?248:216)
+   b.volleys++;pop(m.x,m.y,52,'violet');sound('shot',.53,.84)
+  }
+ }
+ if(b.mirrors.some(m=>m.life<=0))b.mirrors=b.mirrors.filter(m=>m.life>0)
+ trackAnchors(dt)
+ b.charge=clamp(1-b.next/.75)
+ if(b.next<=0)nullwardenAttack()
+}
+
+function tickNewBoss(dt){
  b.hit=max(0,b.hit-dt);b.kick=max(0,b.kick-dt*4);b.mark=max(b.life,b.mark-dt*630)
  b.clock+=dt;b.next-=dt;b.travel+=dt*(b.tailSpeed||1)
  tickLanes(dt)
  if(S.scene!=='duel')return
+ if(b.kind==='nullwarden'){tickNullwarden(dt);return}
  tickWing(dt)
  if(b.segments){
   b.x=b.ax+sin(b.travel*.82)*215
@@ -197,16 +348,63 @@ function tickNullwarden(dt){
   b.y=lerp(b.y,395+cos(b.clock*.73)*126,dt*1.7)
  }
  b.charge=clamp(1-b.next/.56)
- if(b.next<=0){if(b.segments)centipedeAttack();else if(b.kind==='nullwarden')nullwardenAttack();else judgmentAttack()}
+ if(b.next<=0){if(b.segments)centipedeAttack();else judgmentAttack()}
+}
+function hurtWarden(target,amount){
+ if(S.scene!=='duel')return
+ // Exposed damage applies to the whole tether network so automatic targeting
+ // during a perfect ring dodge grants the same benefit as aiming at the core.
+ if(b.exposed>0)amount*=1.5
+ if(target===b){
+  // Direct manual hits remain viable, but unbinding the crown is faster.
+  if(b.exposed<=0&&b.phase===1&&b.anchorBreaks<4)amount*=.65
+  b.hit=.085
+ }else{
+  if(target.hp<=0||!(b.nodes.includes(target)||b.mirrors.includes(target)))return
+  // A tether transfers real damage including excess shot damage to the heart.
+  target.hit=.09;target.hp=max(0,target.hp-amount)
+  if(target.hp<=0){
+   const q=target
+   if(q.anchor){
+    q.alive=false;b.anchorBreaks++;b.broken++;amount+=845
+    S.hazards=S.hazards.filter(h=>h.anchor!==q)
+    charge(12);shardBurst(q)
+    if(b.anchorBreaks===4){b.exposed=3.2;b.cracked=true}
+   }else{
+    q.life=0;b.mirrorBreaks++;amount+=180
+    b.mirrors=b.mirrors.filter(m=>m!==q)
+    if(!b.mirrors.length){b.exposed=3.5;b.next=min(b.next,2.2)}
+   }
+   lockWarden()
+   const message=q.anchor&&b.anchorBreaks<4?'断锚   '+b.anchorBreaks+' / 4':b.mirrors.length?'镜像击碎':'核心暴露   伤害 +50%'
+   label(clamp(q.x,145,1455),clamp(q.y-56,152,740),message,'#ffe0a4',1.1)
+   sound('crush',.86,q.anchor?.78:1.34);shake(6);S.hitstop=.032
+   wave(q.x,q.y,168,'violet',.5,5);pop(q.x,q.y,102,'violet')
+   burst(q.x,q.y,38,'gold',366);burst(q.x,q.y,32,'violet',411)
+  }
+ }
+ const gate=WARDEN_GATE[b.phase]*b.maxLife
+ b.life=max(gate,b.life-amount)
+ if(b.life>gate)return
+ // Cut all live connections on phase changes, including shots already in flight.
+ for(const q of b.nodes)if(q.alive){
+  q.alive=false;q.hp=0;wave(q.x,q.y,100,'violet');shardBurst(q)
+ }
+ b.mirrors=[];b.priority=null;b.exposed=b.riftPulse=b.riftWarn=b.charge=0
+ if(b.phase===3){finishBattle();return}
+ b.phase++;b.open=0;b.seq=b.riftCount=0;b.coreOpen=b.phase===3
+ clearHostiles();changeScene('open')
+ p.cap=2;p.hp=min(playerMaxHP(),p.hp+1)
+ S.flash=.17;shake(10);wave(b.x,b.y,664,'violet',.9,7)
+ burst(b.x,b.y,95,b.coreOpen?'gold':'violet',574);sound('crush',1,b.coreOpen?.49:.68)
+ notice(b.coreOpen?'终焉逆流    /    虚空环将交替扩散与收缩':'镜界展开    /    击碎镜像使核心暴露',3.6)
 }
 function hurtNewBoss(v,amount){
- b.hit=.085
- if(b.kind==='nullwarden'&&v.node){
-  if(!v.node.alive)return
-  v.node.hp=max(0,v.node.hp-amount)
-  if(v.node.hp<=0){v.node.alive=false;explosion(v.node.x,v.node.y,70);b.life=max(0,b.life-420);label(v.node.x,v.node.y-50,'裂隙节点崩溃','#d58cff',1)}
+ if(b.kind==='nullwarden'){
+  hurtWarden(v.node||v,amount)
   return
  }
+ b.hit=.085
  if(b.segments){
   const q=v.segment?v:b.priority
   if(q){
@@ -237,7 +435,7 @@ function hurtNewBoss(v,amount){
   clearHostiles();changeScene('open');p.hp=min(playerMaxHP(),p.hp+2);p.cap=2
   S.flash=.18;shake(9);wave(b.x,b.y,500,b.segments?'orange':'violet',.8,8)
   sound('crush',.9,.61);burst(b.x,b.y,85,'gold',552)
-  notice(b.segments?'百足狂暴    /    破坏尾节可将扫尾减为单带':b.kind==='nullwarden'?'零界展开    /    节点与镜像进入狂暴循环':'天罚展开炮列    /    斜向避开交叉炮线',3.5)
+  notice(b.segments?'百足狂暴    /    破坏尾节可将扫尾减为单带':'天罚展开炮列    /    斜向避开交叉炮线',3.5)
  }else if(b.life<.00001){b.life=0;b.escorts=[];finishBattle()}
 }
 
@@ -246,7 +444,31 @@ function endFinale(){
  S.mode=S.level<5&&!S.shortRun?'clear':'won';S.finale=null;S.shakeX=S.shakeY=S.kick=S.flash=0
  stopControls()
 }
+// The four crown plates come off clockwise. The iris then compresses before
+// discharging. All timing is local to the finisher, including pause and restart.
+function rollWardenFinale(dt){
+ const f=S.finale,t=f.time+=dt
+ const slow=dt*(.2+.8*ease((t-1.4)/.61))
+ S.stageTime=t;S.t+=slow;S.sim++;updateEffects(slow)
+ b.fan+=slow*(4+8*t);b.clock+=slow;b.hit=max(0,b.hit-dt)
+ f.zoom=1+.82*ease(t/.92)*(1-ease((t-1.86)/.94))
+ while(f.step<4&&t>=.22+f.step*.26){
+  const i=f.step++,q={x:b.x+(i===0||i===3?150:-150),y:b.y+(i<2?105:-105)}
+  pop(q.x,q.y,148,'violet',.47);wave(q.x,q.y,139,'gold',.5,4)
+  burst(q.x,q.y,54,'violet',415);burst(q.x,q.y,31,'gold',364)
+  shardBurst(q);shake(5);sound('crush',.68,1.32-i*.14)
+ }
+ if(f.step===4&&t>=CORE_BURST){
+  f.step++;shake(16);S.flash=.36;sound('detonate',.97,.66)
+  pop(b.x,b.y,550,'violet',.69);wave(b.x,b.y,946,'cyan',1,12)
+  wave(b.x,b.y,712,'violet',1.1,18);burst(b.x,b.y,152,'violet',952)
+  burst(b.x,b.y,83,'gold',724)
+  for(let i=0;i<6;i++)shardBurst({x:b.x+77*cos(i*PI/3),y:b.y+77*sin(i*PI/3)})
+ }
+ if(t>=2.95)endFinale()
+}
 function rollNewFinale(dt){
+ if(b.kind==='nullwarden'){rollWardenFinale(dt);return}
  const f=S.finale,t=f.time+=dt,crawler=!!b.segments
  const slow=dt*(.21+.79*ease((t-1.38)/.52)),n=crawler?7:4
  S.stageTime=t;S.t+=slow;S.sim++;updateEffects(slow)
@@ -270,6 +492,15 @@ function rollNewFinale(dt){
 }
 function newHint(){
  const next=S.hazards.find(h=>h.age<h.warning+h.live)
+ if(b?.kind==='nullwarden'){
+  if(b.riftPulse>0)return (b.riftSpeed<0?'虚空环收缩':'虚空环扩散')+'    /    从缺口穿过，或迎环冲刺反制'
+  if(next)return '裂隙切线    /    横移离开警戒带    '+(next.warning>next.age?(next.warning-next.age).toFixed(1)+' 秒':'切割')
+  if(b.mirrors.length)return '镜像齐射    /    冲刺吸收红弹，反击击碎分身'
+  if(b.exposed>0)return '核心暴露    /    伤害 +50%    满能量按 E 反击'
+  if(S.adv>0)return S.advice
+  if(b.phase===1&&b.anchorBreaks<4)return '相位锚    /    靠近自动锁定，断锚可中断切线'
+  return '空格  冲刺吸弹      E  反击      完美穿环可使核心暴露'
+ }
  if(next){
   const left=next.warning-next.age,what=b.segments?'扫尾    纵向离开警戒带':b.phase===2?'交叉轨道炮    斜向脱离':'轨道炮    离开橙线'
   return what+'    /    '+(left>0?left.toFixed(1)+' 秒':'放电')
@@ -280,6 +511,14 @@ function newHint(){
  return b.shield>0?'击穿护盾    /    红弹可吸收，橙线需避开':'护盾已碎    /    空格  冲刺吸弹      E  反击'
 }
 function newBossHUD(){
+ if(b.kind==='nullwarden'){
+  const phase=['','束缚','镜界','终焉'][b.phase]
+  const msg=b.exposed>0?'核心暴露   '+b.exposed.toFixed(1)+' 秒':b.mirrors.length?'镜像   × '+b.mirrors.length:
+   b.phase===1?'断锚   '+b.anchorBreaks+' / 4':'破镜   × '+b.mirrorBreaks
+  slant(625,69,340,29,'#100821df',b.exposed>0?'#ffe39a':'#ab88ee',10)
+  txt('0'+b.phase+'   '+phase+'      /      '+msg,800,90,17,b.exposed>0?'#ffe39a':'#efe3ff')
+  return
+ }
  if(b.segments){
   for(const q of b.segments){
    const x=645+q.i*45

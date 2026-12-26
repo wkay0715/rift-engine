@@ -31,7 +31,13 @@ function makeIceArt(){
   })
   c.restore()
  })
- cache('wing',370,()=>{
+ // Keep the etching stable across frames and separate it from Judgment's wings.
+ const etching=new Path2D()
+ for(let j=0;j<110;j++){
+  const x=rnd(40,123),y=-x*.6+rnd(-15,7)
+  etching.moveTo(x,y);etching.lineTo(x+rnd(1,6),y-1)
+ }
+ vectorPart('iceWing',()=>{
   c.translate(-165,19)
   const metal=grad(63,-116,136,30,'#dbfeff','#537891','#23304a','#10192a','#637789')
   poly('M6 16L28 -51 143 -102 299 -131 244 -33 132 16 70 57Z',metal,'#080f20',5)
@@ -48,13 +54,10 @@ function makeIceArt(){
   poly('M12 -34L112 -89 198 -102 116 -54 86 -9 44 28Z',grad(63,-88,119,11,'#eaffff','#6687aa','#132648','#bce1f6'),'#172338',3)
   poly('M81 -50L182 -99 119 -54 103 -29Z','#133656','#305b87')
   line(89,-48,141,-72,frost,4);line(88,-49,133,-70,'white',1.4)
-  for(let j=0;j<110;j++){
-   let x=rnd(40,123),y=-x*.6+rnd(-15,7)
-   line(x,y,x+rnd(1,6),y-1,'#19274362',1)
-  }
+  c.lineWidth=1;c.strokeStyle='#19274362';c.stroke(etching)
   for(let [x,y,a,w,h] of [[112,3,2.92,1.17,1.45],[166,-18,2.66,.99,1.55],[226,-51,2.42,.82,1.26],[276,-88,2.11,.58,1.21]])crystal(x,y,a,w,h)
  })
- cache('icebody',370,()=>{
+ vectorPart('icebody',()=>{
   const metal=grad(-116,-25,98,80,'#d8f5ff','#677fa8','#1e334f','#0e192c','#5884a2')
   poly('M0 -148L113 -78 121 19 73 99 0 147 -73 99 -121 19 -113 -78Z',metal,'#090f1b',6)
   for(let z of [-1,1])under(0,0,0,()=>{
@@ -72,7 +75,7 @@ function makeIceArt(){
   })
   poly('M0 -80L65 -34 72 19 0 102 -72 19 -65 -34Z','#04132b','#92c8e8',3)
  })
- cache('icepod',128,()=>{
+ vectorPart('icepod',()=>{
   poly('M-56 -32L-39 -40 38 -33 57 -13 51 24 25 46 -35 44 -57 16Z',grad(-37,-36,42,34,'#b5d4e4','#24334b','#081124','#416b95'),'#0b1122',3)
   circle(0,1,39,'#040d27');circle(0,0,34,'#456582',5)
   for(let j=0;j<8;j++)under(0,0,j*PI/4,()=>line(0,24,0,36,'#afedff',4))
@@ -107,7 +110,7 @@ function frostModel(){
   for(let j=0;j<4;j++)crystal(53+j*41+off,-83-j*13+10*sin(t*2+j),.22+j*.18,.98-j*.12,1.67-j*.21+z*.37)
   line(61,-31,118+off,0,'#111d31',43);line(86,-19,160+off,-8,'#91aac1',18)
   line(86,-19,160+off,-8,'#172e46',8);line(86,-19,160+off,-8,'#83fcff',3)
-  under(36+off,-3-23*z,flex+.12-z*.19+dying*.18,()=>stamp('wing',165,-19,.92))
+  under(36+off,-3-23*z,flex+.12-z*.19+dying*.18,()=>stamp('iceWing',165,-19,.92))
   under(105+off*.45,21+11*sin(t*2.3),-.21,()=>{
    stamp('icepod');light(0,0,42+charge*25,b.expose>0?'#ffb53e':'#3b9dff')
    crystal(0,79,-2.99,.9,1.51+.29*z)

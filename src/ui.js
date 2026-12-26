@@ -32,15 +32,31 @@ function ui(){
   slant(89+i*46,51,40*clamp(p.cap-i),10,cyan,null,7)
  }
  if(b){
-  txt(STAGES[S.level].boss.split('').join(' '),776,36,25)
-  for(let i=0;i<2;i++)under(840+26*i,27,PI/4,()=>{if(i<b.phase)light(0,0,24,'#ff421a');c.fillStyle=i<b.phase?'#fffcf0':'#110e14';c.fillRect(-6,-6,12,12);c.strokeStyle=i<b.phase?'#ff4420':'#ece9fa';c.lineWidth=2;c.strokeRect(-7,-7,14,14)})
+  const warden=b.kind==='nullwarden',accent=warden?'#e295ff':'#ff4420'
+  txt(STAGES[S.level].boss.split('').join(' '),warden?747:776,36,25)
+  for(let i=0;i<(warden?3:2);i++)under(840+26*i,27,PI/4,()=>{
+   if(i<b.phase)light(0,0,24,accent)
+   c.fillStyle=i<b.phase?'#fffcf0':'#110e14';c.fillRect(-6,-6,12,12)
+   c.strokeStyle=i<b.phase?accent:'#ece9fa';c.lineWidth=2;c.strokeRect(-7,-7,14,14)
+  })
   poly('M446 46L1154 46 1138 63 462 63Z','#080912da','#ccd1da',1.5)
   for(let [v,f] of [[b.mark,'#ffbb93'],[b.life,grad(0,48,0,60,...(S.level>=4?['#f4baff','#be45ff','#9130ef']:S.level===3?['#ffe488','#ff922b','#da4b16']:['#ff613a','#f8241b','#ae1015']))]]){
    if(v>0){c.fillStyle=f;c.fillRect(464,49,672*v/(b.maxLife||(b.frost?FROST_HP:MAXB)),11)}
   }
-  for(let i=1;i<12;i++)line(464+i*56,49,461+i*56,60,'#180e16a1',1.8)
- }else txt(S.level>=3?(S.level===3?'废土巡逻队':'舰队先遣队'):S.level===2?'冰 霜 警 戒 机':'无 人 机 群   /   0'+S.wave,800,47,22)
- txt('M  音效'+(muted?'关':'开')+'     ESC  暂停',1558,45,18,'#f3f4f6','right')
+  if(warden){
+   for(let i=1;i<3;i++){
+    const x=464+672*WARDEN_GATE[i]
+    line(x,46,x-3,63,'#211132',6)
+    line(x,46,x-3,63,i>=b.phase?'#fff5bc':'#9373ad',2)
+   }
+  }else for(let i=1;i<12;i++)line(464+i*56,49,461+i*56,60,'#180e16a1',1.8)
+ }else txt(S.level===5?'裂隙守卫':S.level>=3?(S.level===3?'废土巡逻队':'舰队先遣队'):S.level===2?'冰 霜 警 戒 机':'无 人 机 群   /   0'+S.wave,800,47,22)
+ txt('L  音乐'+(musicOff?'关':'开')+'     M  '+(muted?'已静音':'声音开')+'     ESC  暂停',1558,45,17,'#f3f4f6','right')
+ if(!muted&&!musicOff&&S.elapsed<4.8&&S.scene==='warm'&&score.node&&score.id===S.level){
+  c.save();c.globalAlpha=clamp(4.8-S.elapsed)
+  txt('正在播放    /    '+cueNames[S.level],1558,76,16,STAGES[S.level].color,'right')
+  c.restore()
+ }
  let hint=S.adv>0?S.advice:'WASD   移动      空格   冲刺吸弹      E / 右键   反击'
  if(S.scene==='entry')hint='蚀日降临    /    每击破 1 片月甲，核心易伤增加 5%'
  if(S.scene==='open')hint='核心开甲    /    冲刺已充满'
@@ -54,6 +70,11 @@ function ui(){
   if(S.lances.some(q=>!q.back))slant(26,842,511,43,'#43270ded','#ffcd6a')
  }
  if(S.level>=3)hint=newHint()
+ if(b?.kind==='nullwarden'){
+  const danger=b.riftPulse>0||S.hazards.length
+  if(danger||b.mirrors.length||b.exposed>0)
+   slant(27,841,554,44,danger?'#351248ed':'#201638ed',danger?'#f69eff':b.exposed?'#ffd490':'#b999ff')
+ }
  txt(hint,50,871,19,b?.lock||S.lances.some(q=>!q.back)?'#ffe0aa':'#e8f4fa','left')
  txt(timeText(S.elapsed),800,874,18,'#d1dce9')
  const full=p.energy>=100
