@@ -2138,8 +2138,8 @@ function buildHUD(){
 // hangar
 const BAYS=[{x:97,w:682},{x:821,w:682}]
 const launchButtons=[
- [2,98,687,454,76],[3,586,687,284,76],[6,904,687,284,76],[7,1222,687,270,76],
- [4,1240,65,250,66],[5,956,65,249,66],[8,744,65,183,66],[9,1222,65,270,66]
+ [2,70,687,282,76],[3,382,687,250,76],[6,662,687,250,76],[7,942,687,250,76],[9,1222,687,270,76],
+ [4,1240,65,250,66],[5,956,65,249,66],[8,744,65,183,66]
 ]
 function hangarAt(x,y){
  if(y>=206&&y<642)return BAYS.findIndex(r=>x>r.x&&x<r.x+r.w)
@@ -2164,7 +2164,7 @@ function hangar(){
  for(const [id,x,y,w,h] of launchButtons){
   const active=over===id,disabled=id===5&&!checkpoint||id===8&&(!profile.campaign||!profile.practice)
   if(id===8&&disabled)continue
-  const labels={2:'ENTER     连续出击    01 → 05',3:'B    冰封空间站',6:'3    废土机械城',7:'4    深空舰队',9:'5    裂隙坟场',4:'G    机甲车库',5:checkpoint?'V    继续  0'+checkpoint.level+' 关':'V    暂无续关',8:'N   挑战 0'+profile.practice?.level}
+  const labels={2:'ENTER     连续出击    01 → 05',3:'B    2  冰封空间站',6:'3    废土机械城',7:'4    深空舰队',9:'5    裂隙坟场',4:'G    机甲车库',5:checkpoint?'V    继续  0'+checkpoint.level+' 关':'V    暂无续关',8:'N   挑战 0'+profile.practice?.level}
   const color=disabled?'#607188':id===2?tint:id===6?'#ffc583':id===7?'#d5afff':id===9?'#d58cff':id===4?'#e7f8ff':cyan
   slant(x,y,w,h,id===2?(active?'white':tint):active&&!disabled?'#22425d':'#0b1726ec',color,14)
   if(id===2){c.fillStyle=ink;c.textAlign='center';c.font='900 24px '+uiFont;c.fillText(labels[id],x+w/2+7,y+47)}
@@ -2241,6 +2241,9 @@ function summaryUI(){
  }
  if(clear)txt('主菜单按 V 可从下一关开始',800,850,17,'#b9cce2')
 }
+
+
+
 
 
 
