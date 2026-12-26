@@ -1,5 +1,5 @@
-# rift-engine
-裂隙引擎 · 机甲弹幕射击游戏
+# rift-engine · V7 Final
+裂隙引擎 · 机甲弹幕射击游戏（最终版）
 
 [直接开玩](https://wkay0715.github.io/rift-engine/) · [游戏源码](src/) · [回归测试](tests/)
 
@@ -28,4 +28,5 @@ node tests/check.cjs
 ```
 
 测试包含战斗逻辑、两台机甲的完整战役回放和键鼠操作。回放会加速推进游戏时间，使用独立的离线浏览器上下文。
+
 
