@@ -1,0 +1,4 @@
+# Keep the exact bytes embedded in the offline build on every platform.
+/index.html -text
+/src/** -text
+/tests/*.cjs -text
