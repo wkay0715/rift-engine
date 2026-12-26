@@ -249,8 +249,14 @@ function drawEscort(d){
   line(7,0,24,0,'#ffedbd',2)
  })
 }
-function drawNewBoss(){
- if(b.segments)centipedeBossArt();else judgmentBossArt()
+function nullwardenBossArt(){
+ const f=b.phase>=2?'#e767ff':'#8b6dff',t=S.t
+ shade(b.x,b.y+48,250,110,.8);under(b.x,b.y,0,()=>{circle(0,0,112,'#120b2a','#2d185a',3);circle(0,0,72,'#211044',f,3);circle(0,0,34,'#050611',f,2);for(let i=0;i<8;i++)under(0,0,t*.7+i*PI/4,()=>poly('M-7 -118L7 -118 20 -72 0 -56Z',f,'#32165c',2));light(0,0,48,f)},1,.9)
+ for(const n of b.nodes||[])if(n.alive){circle(n.x,n.y,34,'#170b32',f,3);circle(n.x,n.y,12,f);txt('锚',n.x,n.y+6,13,'#fff','center')}
+ for(const m of b.mirrors||[]){circle(m.x,m.y,54,'#8b6dff44',2);circle(m.x,m.y,28,'#d58cff',2);line(m.x-22,m.y-22,m.x+22,m.y+22,'#f5dcff',2)}
+ if(b.riftPulse>0){const r=82+230*(1-b.riftPulse/1.15);circle(b.x,b.y,r,'#d58cff88',5);circle(b.x,b.y,r+18,'#8b6dff55',2)}
+}function drawNewBoss(){
+ if(b.segments)centipedeBossArt();else if(b.kind==='nullwarden')nullwardenBossArt();else judgmentBossArt()
  for(const d of b.escorts)if(d.age>=0)drawEscort(d)
 }
 function drawNewFinale(){
@@ -307,6 +313,7 @@ function v6HazardsArt(){
   }
  })
 }
+
 
 
 
