@@ -74,6 +74,7 @@ canvas.onpointerdown=e=>{
    else if(id===8)continueSaved(true)
    else if(id===6)nextStation(true,false,3)
    else if(id===7)nextStation(true,false,4)
+   else if(id===9)nextStation(true,false,5)
   }else if(S.mode==='garage'){
    const ri=garageRigAt(mouse.x,mouse.y);if(ri>=0){S.rig=ri;profile.selectedRig=ri;persistProfile('已选择'+(ri?'幽影':'白隼'));return}
    const id=garageAt(mouse.x,mouse.y);if(id>=0&&id<4)buyUpgrade(PERM_UPGRADES[id].key);else if(id===4){reset('title',S.rig)}else if(id===5)exportSave();else if(id===6)importSave()
