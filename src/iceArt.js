@@ -11,8 +11,9 @@ function crystal(x,y,rot,r,h,tint=frost){
  },r,h)
 }
 function makeIceArt(){
- const rnd=prng(9134)
+ let rnd=prng(9134)
  cache('floe',306,()=>{
+  rnd=prng(9134)
   light(0,0,151,'#51acde')
   circle(0,0,140,'#5c9ac355')
   c.save();c.clip()
@@ -84,7 +85,7 @@ function makeIceArt(){
  })
 }
 function station(){
- c.drawImage(iceImg,-8,-5,W+16,H+10)
+ paintPlate(iceImg,-8,-5,W+16,H+10)
  c.save();c.globalCompositeOperation='lighter'
  c.globalAlpha=.42+.15*sin(S.t*.73);light(91,39,251,'#2168dc')
  for(let j=0;j<8;j++){

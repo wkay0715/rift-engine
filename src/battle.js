@@ -76,7 +76,10 @@ function closest(origin=p){
 function drive(dt){
  let dx=+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'),dy=+held('KeyS','ArrowDown')-held('KeyW','ArrowUp')
  let l=hypot(dx,dy)
- if(l){dx/=l;dy/=l;p.fx=dx;p.fy=dy}
+ if(stick.x||stick.y){
+  dx=stick.x;dy=stick.y;l=hypot(dx,dy)
+  p.fx=dx/l;p.fy=dy/l
+ }else if(l){dx/=l;dy/=l;p.fx=dx;p.fy=dy}
  let aim=closest(),manual=mouse.down&&!S.beam
  if(!manual&&!S.beam&&b?.priority&&aim===b&&dist(p,b.priority)>105)aim=b.priority
  let angle=manual?face(p,mouse):aim?face(p,aim):b?face(p,b):p.angle

@@ -14,7 +14,7 @@ function hangarAt(x,y){
 }
 function hangar(){
  const t=S.t,over=hangarAt(mouse.x,mouse.y)
- c.drawImage(iceImg,800,0,800,900,800,0,800,900)
+ if(iceImg.complete&&iceImg.naturalWidth)c.drawImage(iceImg,800,0,800,900,800,0,800,900)
  c.fillStyle=grad(0,0,0,900,'#060b14ec','#050a14d9','#02050afb');c.fillRect(0,0,W,H)
  under(101,132,0,()=>{
   c.transform(1,0,-.12,1,0,0)
@@ -51,7 +51,7 @@ function hangar(){
   const panel='M0 38L38 0 682 0 682 394 644 432 0 432Z'
   const path=poly(panel,'#101728',null)
   c.save();c.clip(path)
-  c.drawImage(i?iceImg:floorImg,i?841:0,0,831,800,0,0,682,656)
+  paintPlate(i?iceImg:floorImg,i?841:0,0,831,800,0,0,682,656)
   c.fillStyle=grad(0,0,0,435,'#04081578','#11132436','#060b14dc','#080d18');c.fillRect(0,0,682,440)
   c.fillStyle=i?'#37115e47':'#10253825';c.fillRect(0,0,682,440)
   const lift=sin(t*1.57+i)*7
@@ -69,7 +69,7 @@ function hangar(){
   txt(i?'近战   /   能量双刃':'远程   /   自动双炮',205,327,21,f,'left')
   txt(i?'近身挥斩，远距飞刃。满能量按 E 锁敌突进。':'自动锁敌连射。满能量按 E 释放反击光炮。',47,387,22,'#e2e9f7','left',500)
  })
- txt('回车   ·   五关战役',196,794,17,'#a5bcce')
+ txt('回车   ·   战役 01 → 05',196,794,17,'#a5bcce')
  line(340,787,701,787,'#25394d');line(1134,787,1495,787,'#25394d')
  txt('单关挑战     /     点击关卡或按数字 1 至 5',917,794,17,'#a5bcce')
  txt('WASD  移动       空格  冲刺吸弹       E / 右键  反击回血',800,864,20,'#d5e6f9')

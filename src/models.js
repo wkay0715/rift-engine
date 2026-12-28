@@ -26,7 +26,9 @@ function vectorPart(id,paint){sprites[id]={paint}}
 function cache(id,size,draw,scale=1.5){
  // The temporary canvas is only a work surface. Keep an immutable image,
  // like the station backdrop, instead of sampling a live canvas each frame.
- const sheet=document.createElement('canvas'),previous=c
+ const previous=c
+ const sheet=typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap
+  ?new OffscreenCanvas(1,1):document.createElement('canvas')
  sheet.width=sheet.height=round(size*scale)
  try{
   c=sheet.getContext('2d',{willReadFrequently:true})
@@ -34,6 +36,12 @@ function cache(id,size,draw,scale=1.5){
   draw()
  }finally{c=previous}
  const part=sprites[id]={paint:draw,size}
+ // Freeze the surface before the first frame. This avoids PNG compression,
+ // decoding, and a mid-battle switch between procedural and cached art.
+ if(sheet.transferToImageBitmap){
+  part.img=sheet.transferToImageBitmap()
+  return
+ }
  sheet.toBlob(blob=>{
   if(!blob||sprites[id]!==part)return
   const img=new Image(),url=URL.createObjectURL(blob)

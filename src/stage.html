@@ -1,6 +1,7 @@
 <!DOCTYPE html><!-- Rift Engine V7 Final public build -->
 <html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b15">
 <title>裂隙引擎 V7 · 五境远征</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2309111b'/%3E%3Cpath d='M4 12L31 21 60 12 42 47 32 57 27 34Z' fill='%23e7fbff'/%3E%3Cpath d='M60 0L43 33 21 42Z' fill='%2304d7eb'/%3E%3C/svg%3E">
 <style>
@@ -9,14 +10,31 @@ body{display:grid;place-items:center;color:#def;font:600 16px 'Microsoft YaHei',
 #game{display:block;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);touch-action:none;user-select:none;outline:0}
 #loading{position:absolute;letter-spacing:.4em;color:#c5ecff;text-align:center;max-width:90vw}
 @media (max-width:700px){body{font-size:12px}#loading{letter-spacing:.18em;font-size:12px}}
-</style></head><body>
+</style>
+<style>__PHONE_CSS__</style></head><body><div id="device">
 <canvas id="game" width="1600" height="900" tabindex="0" aria-label="裂隙引擎 V7 五境远征。A、D 选择机甲，回车开始战役，数字 1 至 5 单关挑战，G 进入车库，V 继续存档。WASD 或方向键移动，空格冲刺吸弹，E 反击，1 至 3 选择改装，Esc 暂停，暂停后 Q 返回主菜单。L 切换音乐，M 静音。"></canvas><div id="loading">正在启动引擎</div>
+<div id="touchMenu" hidden></div>
+<div id="flight" hidden>
+ <div id="battleTitle"><div><b>裂隙引擎</b><small>V7　/　五境远征</small></div><button data-do="wide">横屏</button></div>
+ <div id="instruments">
+  <div id="armor"></div>
+  <div id="target"></div>
+  <button type="button" data-do="pause" aria-label="暂停"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+ </div>
+ <div id="advisory"></div>
+ <div id="helm">
+  <div id="stick" aria-label="拖动摇杆移动"><div id="knob"></div></div>
+  <button type="button" id="counter" aria-label="反击"><b>反击</b><span>0%</span></button>
+  <button type="button" id="dash" aria-label="冲刺吸弹"><svg viewBox="0 0 32 18" fill="currentColor" width="32" height="18"><path d="M0 1h10l7 8-7 8H0l7-8zm14 0h10l7 8-7 8H14l7-8z"/></svg><b>冲刺</b><span><i></i><i></i></span></button>
+ </div>
+</div>
+<div id="reportControls" hidden></div></div>
 <script>
 "use strict";
 const floorImg = new Image();
-floorImg.src="data:image/webp;base64,__PLATE__";
 const iceImg=new Image();
-iceImg.src="data:image/webp;base64,__ICE__";
+const plateURL="data:image/webp;base64,__PLATE__";
+const iceURL="data:image/webp;base64,__ICE__";
 const trackData='__SOUND__';
 const tracks=['__MENU__','__FORGE__','__ICE_MUSIC__','__WASTES__','__ARMADA__','__WARDEN__','__ARRIVAL__'];
 __CODE__

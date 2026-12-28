@@ -63,10 +63,12 @@ onfocus=refocus
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else refocus()})
 oncontextmenu=e=>e.preventDefault()
 function pointer(e){
+ if(touchMode&&e.pointerType!=='mouse')return
  const r=canvas.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;mouse.seen=true
 }
 onpointermove=pointer
 canvas.onpointerdown=e=>{
+ if(touchMode)return
  pointer(e)
  if(S.mode!=='play'){
   if(e.button!==0)return
@@ -100,7 +102,8 @@ canvas.onpointerdown=e=>{
 onpointerup=e=>{if(e.button===0)mouse.down=false}
 let last=0,acc=0,still=null
 canvas.addEventListener('contextlost',()=>{pause();still=null})
-canvas.addEventListener('contextrestored',()=>{still=null})
+canvas.addEventListener('contextrestored',phoneLayout)
+let lastTouchDraw=0
 function frame(time){
  const dt=min(.085,(time-last)/1000)
  acc+=dt;last=time
@@ -108,6 +111,15 @@ function frame(time){
  const final=endScreen(),x=mouse.x,y=mouse.y
  if(final&&document.hasFocus()&&!document.hidden)advanceEnding(dt)
  syncScore()
+ if(touchMode){
+  // Menus and readouts use real buttons. Skip drawing the arena behind them.
+  if(syncPhone()&&time-lastTouchDraw>=15){
+   draw()
+   lastTouchDraw=time
+  }
+  requestAnimationFrame(frame)
+  return
+ }
  const hoverKey=final?endingAt(x,y):S.mode==='title'?hangarAt(x,y)>=0||musicAt(x,y):
   S.mode==='garage'?garageAt(x,y)>=0||garageRigAt(x,y)>=0:S.mode==='draft'?cardAt(x,y)>=0||x>=54&&x<=268&&y>=57&&y<=111:
   S.mode==='play'?false:summaryAction(x,y)
@@ -118,9 +130,27 @@ function frame(time){
 }
 loadProfile()
 reset('title',profile.selectedRig)
-Promise.all([floorImg.decode(),iceImg.decode()]).then(()=>{
- createModels();makeIceArt();document.querySelector('#loading').remove();requestAnimationFrame(frame)
-}).catch(()=>{document.querySelector('#loading').textContent='场景载入失败，请刷新页面或重新打开完整的游戏文件。'})
+function requestPlates(){
+ // Desktop uses both backgrounds in its hangar. Touch menus are vector art.
+ if(!floorImg.src&&(!touchMode||S.level===1&&S.mode==='play'))floorImg.src=plateURL
+ if(!iceImg.src&&(!touchMode||S.level===2))iceImg.src=iceURL
+}
+function boot(){
+ createModels();makeIceArt()
+ phoneLayout()
+ window.addEventListener('resize',phoneLayout)
+ touchQuery.addEventListener('change',phoneLayout)
+ if(touchMode)syncPhone()
+ else draw()
+ document.querySelector('#loading').remove()
+ requestAnimationFrame(frame)
+}
+// For self-contained files keep the first paint deterministic. For Pages the
+// arena art is optional at boot, so the title screen works even on a slow link.
+if(plateURL.startsWith('data:')){
+ requestPlates()
+ Promise.allSettled([floorImg.decode(),iceImg.decode()]).then(boot)
+}else boot()
 
 
 

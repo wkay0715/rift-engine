@@ -22,6 +22,7 @@ function ui(){
  if(S.mode!=='play'){summaryUI();return}
  if(S.finale){finishHUD();return}
  if(S.focus>0)focusHUD()
+ if(touchMode)return // Touch HUD uses CSS pixels outside the arena.
  c.fillStyle=grad(0,0,0,100,'#060912d4','#0509115c','#00050b00');c.fillRect(0,0,W,100)
  c.fillStyle=grad(0,812,0,H,'#06091200','#0509116b','#040611cd');c.fillRect(0,812,W,88)
  helmet()

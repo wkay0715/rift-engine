@@ -1,0 +1,244 @@
+/* Native-size text and tap targets, with the arena on a separate 16:9 surface. */
+[hidden]{display:none!important}
+body.touch{
+ --a:#46efff;--dim:#9eb1c6;--gold:#ffc371;--edge:#35536b;
+ --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+ color:#edf8ff;background:#050b15;display:block;
+ font:600 15px/1.35 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+ -webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+ -webkit-user-select:none;user-select:none;overscroll-behavior:none
+}
+.touch #game{position:fixed;pointer-events:none}
+.touch button{
+ appearance:none;cursor:pointer;font:inherit;color:inherit;padding:0 12px;
+ background:#0d1d30;border:1px solid var(--edge);border-radius:8px;min-width:0;min-height:44px;
+ touch-action:manipulation
+}
+.touch button:active:not(:disabled){filter:brightness(1.35)}
+.touch button:focus-visible{outline:2px solid white}
+#touchMenu{
+ position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
+ padding:calc(var(--st) + 14px) calc(var(--sr) + 4.4cqw) calc(var(--sb) + 14px) calc(var(--sl) + 4.4cqw);
+ background:
+  radial-gradient(ellipse at 14% 0%,#0b475558,transparent 56%),
+  radial-gradient(ellipse at 99% 35%,#2c145c45,transparent 60%),
+  repeating-linear-gradient(114deg,#17395220 0 1px,transparent 1px 42px),
+  linear-gradient(143deg,#081729,#050914 76%)
+}
+.hangarPhone{display:grid;align-items:center;width:100%;max-width:550px;gap:clamp(12px,2.4cqh,22px);flex:none;margin:auto}
+.hangarPhone header,.subHead,.pilots,.saves,.deploy,.challenges button,.rigCard span{
+ display:flex;align-items:center;gap:8px
+}
+.hangarPhone header{margin-bottom:3px}
+.hangarPhone header button{font-size:14px}
+.hangarPhone header .soundKey{display:grid;place-items:center;padding:0;width:44px;color:var(--a)}
+.wordmark{margin-right:auto;position:relative;line-height:1}
+.wordmark strong{
+ display:block;transform:skew(-10deg);font-size:clamp(28px,9cqw,42px);font-weight:1000;letter-spacing:.015em;
+ color:#f9fdff;text-shadow:0 2px #7893ab
+}
+.wordmark strong:after{
+ content:"";position:absolute;left:-5%;right:-5%;height:2px;top:49%;transform:rotate(-6deg);
+ background:linear-gradient(95deg,#0c1d32 35%,#37eeff 80%,transparent)
+}
+.wordmark small{display:block;font-size:11px;color:var(--a);letter-spacing:.15em;margin-top:10px}
+.pickRig,.challenges{display:grid;gap:9px;align-content:center;min-width:0}
+.subHead{justify-content:space-between;font-size:14px;letter-spacing:.08em;margin-bottom:1px}
+.subHead small{color:var(--dim);font-size:12px;letter-spacing:0}
+.pickRig .subHead small{color:var(--gold)}
+.pilots{gap:10px}
+.pilots .rigCard{
+ --tint:var(--a);
+ flex:1;position:relative;overflow:hidden;padding:0;border-radius:12px;background:#0c192c;
+ border-color:#36415b;text-align:left
+}
+.pilots .rigCard+button{--tint:#cb9dff}
+.pilots .rigCard[aria-pressed=true]{border-color:var(--tint);box-shadow:inset 0 -3px var(--tint)}
+.rigCard[aria-pressed=true]:before{content:'✓';position:absolute;color:#091421;top:0;right:0;
+ background:var(--tint);border-bottom-left-radius:12px;padding:2px 7px;font-weight:900}
+.rigCard canvas{width:100%;display:block;object-fit:contain}
+.rigCard span{padding:8px 9px 11px;justify-content:space-between;gap:2px}
+.rigCard strong{font-size:18px}
+.rigCard small{font-size:12px;color:var(--tint)}
+.pickRig .deploy{
+ --cut:12px;
+ clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+ border:0;border-radius:0;padding:0 20px;min-height:54px;
+ background:linear-gradient(110deg,#2cecff,#79faff);color:#03151d;gap:16px;
+ font-size:19px;letter-spacing:.05em;font-weight:900
+}
+.deploy span{font:700 14px monospace;letter-spacing:.05em}
+.deploy i{margin-left:auto;font:900 26px system-ui}
+.saves button{flex:1;color:var(--a);font-size:14px}
+.challenges button{
+ --tone:var(--a);line-height:1.3;
+ text-align:left;gap:14px;font-size:15px;min-height:clamp(45px,6cqh,57px);
+ background:linear-gradient(106deg,#122942,#0b1728);border-color:#2c3e55;
+ position:relative
+}
+.challenges button:before{content:'';position:absolute;left:-1px;height:55%;width:3px;background:var(--tone)}
+.challenges button b{font:italic 800 18px monospace;letter-spacing:.02em;color:var(--tone)}
+.challenges button i{font:normal 22px/1 system-ui;color:var(--tone)}
+.challenges button small{margin-left:auto;color:#b3c7de;font-size:13px}
+.hangarPhone footer{color:#acc1db;font-size:12px;font-weight:500;text-align:center}
+@container  (min-width:560px) and (aspect-ratio > 1/1){
+ #touchMenu{padding:calc(var(--st) + 8px) calc(var(--sr) + 3.5cqw) calc(var(--sb) + 8px) calc(var(--sl) + 3.5cqw)}
+ .hangarPhone{max-width:1024px;grid-template-columns:1.09fr 1fr;column-gap:4cqw;row-gap:clamp(6px,2cqh,22px)}
+ .hangarPhone header,.hangarPhone footer{grid-column:1/-1;margin-bottom:0}
+ .wordmark{display:flex;align-items:baseline;gap:21px}
+ .wordmark strong{position:relative;font-size:clamp(26px,7.4cqh,42px)}
+ .challenges button{min-height:clamp(40px,11.2cqh,54px)}
+ .pickRig,.challenges{gap:clamp(5px,1.8cqh,12px)}
+ .pilots .rigCard canvas{height:clamp(56px,24cqh,147px)}
+ .rigCard span{padding:5px 10px 8px}
+ .pickRig .deploy{min-height:clamp(43px,12cqh,53px)}
+ .saves button{min-height:40px}
+}
+@container (max-height:368px) and (orientation:landscape){
+ .hangarPhone footer{display:none}
+ .challenges button{min-height:38px}
+ .pickRig .rigCard canvas{height:60px}
+}
+@container (max-width:355px),(max-height:400px) and (max-width:710px){
+ .rigCard small{font-size:10px}
+ .rigCard strong{font-size:16px}
+ .rigCard span{padding-inline:6px}
+ .pickRig,.challenges{gap:6px}
+ .hangarPhone header button,.saves button{padding-inline:7px;font-size:13px}
+ .pilots{gap:6px}
+}
+@container (max-height:715px) and (orientation:portrait){
+ .hangarPhone{gap:10px}
+ .pilots .rigCard canvas{height:clamp(58px,12cqh,90px)}
+ .challenges button{min-height:44px}
+ .pickRig .deploy{min-height:46px}
+ .challenges,.pickRig{gap:6px}
+}
+
+#device{display:contents}
+.touch #device{position:fixed;display:block;left:0;top:0;container-type:size;
+ background:radial-gradient(ellipse at center,#11384e,#081021 64%,#030913)}
+.turned #device{left:100%;transform-origin:0 0;transform:rotate(90deg);
+ --sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);
+ --st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+.touch #game,.touch #touchMenu{position:absolute}
+#battleTitle{display:none}
+.tallPhone #battleTitle{
+ position:absolute;top:calc(var(--st) + 22px);left:calc(var(--sl) + 5cqw);right:calc(var(--sr) + 5cqw);
+ display:flex;align-items:center;justify-content:space-between
+}
+#battleTitle b{font-size:22px;font-weight:900;letter-spacing:.06em;display:block;transform:skew(-10deg)}
+#battleTitle small{color:var(--a);font-size:11px;letter-spacing:.12em}
+#battleTitle button{font-size:14px;padding-inline:20px}
+.touch #loading{inset:45% 5% auto}
+.touch #game{box-shadow:0 0 0 1px #4bcde04d,0 0 40px #0008}
+#flight{position:absolute;inset:0;touch-action:none;overflow:hidden;font-variant-numeric:tabular-nums;
+ --reach:clamp(96px,30cqh,140px);--key:clamp(64px,20cqh,94px);
+ --gutter:clamp(12px,2.9cqw,48px);
+ --base:calc(var(--sb) + clamp(14px,6cqh,44px))}
+#instruments{position:absolute;top:var(--st);left:var(--sl);right:var(--sr);display:grid;
+ grid-template-columns:1fr minmax(160px,39%) 1fr;align-items:center;
+ gap:12px;padding-inline:14px 8px;background:linear-gradient(#040b16fa,#040b16c7 62%,transparent);
+ text-shadow:0 2px 4px #000;line-height:1.1;pointer-events:none}
+#instruments button{width:46px;border:none;color:#e2fbff;background:#091726ad;
+ justify-self:end;display:grid;place-items:center;pointer-events:auto}
+#armor,#target{font-size:clamp(12px,2cqw,15px);font-weight:800;white-space:nowrap}
+#armor{color:#ddfeff;--bar:#40edff;max-width:155px}
+#armor.low{color:#ffb19d;--bar:#ff6146}
+#target{text-align:center;--bar:#ff7c55;letter-spacing:.06em}
+#target.shield{--bar:var(--a)}
+#armor:after,#target.enemy:after{
+ content:"";display:block;margin-top:4px;height:5px;transform:skew(-20deg);
+ background:linear-gradient(to right,var(--bar) var(--percent),#29374a var(--percent));box-shadow:0 1px 2px #020917
+}
+#advisory{
+ position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 5px);
+ width:max-content;max-width:54%;border-radius:5px;
+ color:#d5eaf3;background:#05121cbe;text-shadow:0 1px 3px #000;text-align:center;
+ padding:5px 10px;font-size:clamp(12px,1.65cqw,16px);line-height:1.3;pointer-events:none
+}
+#advisory.warning{color:#ffd693;background:#381c13e6}
+#stick,#dash,#counter{
+ position:absolute;border-radius:50%;padding:0;touch-action:none;display:grid;place-items:center;
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+}
+#stick{
+ width:var(--reach);height:var(--reach);left:calc(var(--sl) + var(--gutter));bottom:var(--base);
+ border:1px solid #a0edff97;background:radial-gradient(#13364888 51%,#06182999 52%);
+ box-shadow:inset 0 0 22px #48cef622,0 0 0 6px #0817246e
+}
+#stick:before,#stick:after{content:'';position:absolute;background:#b6ebff;opacity:.9;inset:5% 46% auto;height:5%;clip-path:polygon(0% 100%,50% 0,100% 100%)}
+#stick:after{top:auto;bottom:5%;transform:rotate(180deg)}
+#knob{
+ width:41%;height:41%;border-radius:50%;border:2px solid #9ef9ff;
+ background:radial-gradient(circle at 35% 20%,#73f9ff,#1f9ebc 66%,#144669);
+ box-shadow:0 0 0 5px #08182d9c,0 0 18px #05ffff4d;will-change:transform
+}
+#dash,#counter{
+ right:calc(var(--sr) + var(--gutter));align-content:center;gap:3px;
+ width:var(--key);height:var(--key);font-size:clamp(15px,2.2cqw,19px);
+ box-shadow:inset 0 0 12px #86f9ff29,0 0 0 4px #07162190
+}
+#dash{bottom:var(--base);background:#105169db;border:2px solid #61f6ff;color:#f2feff}
+#dash svg{width:40%;height:clamp(11px,3.6cqh,18px);color:var(--a)}
+#dash span{display:flex;width:53%;gap:4px;margin-top:2px}
+#dash i{height:5px;flex:1;transform:skew(-19deg);background:linear-gradient(to right,var(--a) var(--percent),#001521 var(--percent))}
+#dash.charging{background:#122433df;color:#a1c3cb;border-color:#85abb4}
+#counter{
+ bottom:calc(var(--base) + var(--key) + 13px);background:#1d1839de;color:#efdeff;
+ border:1.5px solid #bd95fe;font-size:clamp(14px,2cqw,17px);
+ width:calc(var(--key) * .87);height:calc(var(--key) * .87)
+}
+#counter span{font-size:12px;font-weight:700;color:#ceb6ff}
+#counter.ready{
+ background:linear-gradient(125deg,#fff5b9,#ffb740);color:#341603;border-color:white;
+ box-shadow:0 0 0 4px #ffb43e5e,0 0 20px #ffca54a6
+}
+#counter.ready span{color:inherit}
+#counter:active,#dash:active{transform:scale(.92)}
+#reportControls{
+ position:absolute;bottom:calc(var(--sb) + 6px);left:var(--sl);right:var(--sr);
+ display:grid;justify-items:center;gap:5px;color:#fff5d7;font-size:15px;text-shadow:0 1px 4px #000
+}
+#reportControls nav{display:flex;gap:5px}
+#reportControls button{color:#fff1c0;padding-inline:10px;font-size:14px}
+#reportControls small{color:#a3c6d6}
+.upright #flight{
+ --reach:clamp(102px,32cqw,166px);--key:clamp(68px,21cqw,104px);
+ --base:calc(var(--sb) + clamp(25px,9cqh,110px));--gutter:6cqw
+}
+.upright #instruments{top:max(var(--st),calc(var(--fieldTop) - 61px));grid-template-columns:1fr 1.32fr 44px;gap:7px;background:none}
+.upright #armor,.upright #target{font-size:clamp(12px,3.35cqw,18px);letter-spacing:0}
+.upright #advisory{bottom:auto;top:calc(var(--fieldEnd) + 6px);font-size:clamp(12px,3.45cqw,17px);max-width:96%}
+.upright #counter{right:calc(var(--sr) + var(--gutter) + var(--key) * .88);bottom:calc(var(--base) + var(--key) * .84)}
+.upright #dash{bottom:calc(var(--base) + 6px)}
+.upright #stick:after{content:'拖动移动';clip-path:none;inset:auto -10% -28px;height:18px;background:none;text-align:center;
+ transform:none;color:#a3bdd6;font-size:12px}
+.upright #dash:after{content:'冲刺吸弹';position:absolute;bottom:-32px;color:#a3bdd6;font-size:12px;font-weight:500}
+.upright.returning #game{top:32%!important}
+.upright #reportControls{bottom:auto;top:calc(32% + 56.25cqw + 14px);gap:14px}
+@container (max-width:385px){
+ .hangarPhone header{gap:5px}
+ .hangarPhone header button{font-size:13px;padding-inline:7px}
+ .hangarPhone header .soundKey{width:40px}
+ .wordmark strong{font-size:27px}
+ .pp-summary .pp-head{flex-wrap:wrap}
+ .pp-sound button{min-width:68px}
+}
+@container (max-height:335px){
+ #flight{--base:calc(var(--sb) + 9px);--key:60px}
+ #advisory{font-size:11px}
+}
+@container (max-height:666px) and (orientation:portrait){
+ #touchMenu{padding-block:calc(var(--st) + 7px) calc(var(--sb) + 7px)}
+ .hangarPhone{gap:7px}
+ .hangarPhone header{margin-bottom:0}
+ .hangarPhone .pickRig>.subHead,.hangarPhone footer{display:none}
+ .pickRig .rigCard canvas{height:clamp(48px,10cqh,66px)}
+ .pickRig .rigCard span{padding-block:4px 6px}
+ .saves button,.pickRig .deploy{min-height:42px}
+ .challenges button{min-height:clamp(40px,7.35cqh,44px)}
+ .hangarPhone .wordmark small{margin-top:5px}
+}
+

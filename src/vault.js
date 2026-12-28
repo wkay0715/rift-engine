@@ -18,7 +18,7 @@ function garagePanel(x,y,w,h,active,accent){
 }
 function drawGarage(){
  const t=S.t,accent=S.rig?purple:cyan,r=rigData()
- c.drawImage(floorImg,-8,-5,W+16,H+10)
+ paintPlate(floorImg,-8,-5,W+16,H+10)
  c.fillStyle='#030813d9';c.fillRect(0,0,W,H)
  c.fillStyle=grad(0,0,0,H,'#071322e8','#050a14de','#02050bfa');c.fillRect(0,0,W,H)
  txt('机 甲 车 库',84,72,38,'#f3f7ff','left',900)

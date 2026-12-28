@@ -3,7 +3,7 @@
   "modules": [
     "engine", "save", "systems", "campaign", "shadow", "battle", "frost", "encounter",
     "models", "iceArt", "render", "vfx", "ui", "garage", "hangar", "vault",
-    "v6", "v6Art", "worlds", "music", "epilogue", "input"
+    "v6", "v6Art", "worlds", "music", "epilogue", "panels", "mobile", "input"
   ],
   "assets": {
     "__PLATE__": "foundry.webp",
@@ -23,7 +23,8 @@
     "campaign": "v6.cjs",
     "input": "v6-input.cjs",
     "v7": "v7.cjs",
-    "save": "v6-save.cjs"
+    "save": "v6-save.cjs",
+    "mobile": "mobile.cjs"
   }
 }
 

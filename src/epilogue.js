@@ -158,7 +158,7 @@ function drawEnding(print=false){
   c.restore()
   rect(0,0,W,62,'#03070e');rect(0,841,W,59,'#03070e')
   txt('裂 隙 引 擎     /     归 航',79,39,16,endGold,'left')
-  txt('回车   查看战报   ›',1475,809,19,hot?endGold:'#ecf4fe','right')
+  if(!touchMode)txt('回车   查看战报   ›',1475,809,19,hot?endGold:'#ecf4fe','right')
   rect(0,840,1600*clamp(t/endDuration()),2,endGold)
   rect(0,0,W,H,'rgba(3,6,16,'+(1-ease(t/.65))+')')
   c.restore();return
@@ -199,7 +199,7 @@ function drawEnding(print=false){
   txt('零 界 看 守',1081,362,37,'#faf0ff')
   txt('相位锚击破   '+b.anchorBreaks+' / 4      ·      镜像击破   '+b.mirrorBreaks,1081,418,22,color)
   txt('已击败最终首领，单关挑战完成。',1081,468,20,'#e2ebf3')
-  txt(profile.campaign?'回主菜单按 V，继续已有战役。':'选择“开始游戏”，可从第一关连续远征。',1081,508,17,'#a8bed6')
+  txt(profile.campaign?'可从主菜单继续已有战役。':'可从主菜单开始五关战役。',1081,508,17,'#a8bed6')
  }
  line(698,552,1460,552,'#334159')
  txt('获得资源   +'+sum('reward'),705,608,25,endGold,'left')
@@ -209,7 +209,7 @@ function drawEnding(print=false){
  if(print){
   line(90,764,1510,764,'#8aa2ad64')
   txt(full?'最后一道裂隙闭合了。欢迎回家，'+pilotName()+'。':'归航    /    裂隙坟场',800,829,23,color)
- }else{
+ }else if(!touchMode){
   for(const [key,x,w,s] of endActions){
    const primary=key==='Enter',active=key===hot
    slant(x,765,w,72,primary?(active?'#fff':color):active?'#293d54':'#0c1729',primary?color:active?'#d9efff':'#557189',13)

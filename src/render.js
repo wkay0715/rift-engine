@@ -119,13 +119,22 @@ function drawRiftScout(d){
   if(ready>0)line(28,0,41+72*ready,0,'#ff775eaf',1.8)
  })
 }
+// Do not hold the first interactive frame hostage to a slow backdrop request.
+function paintPlate(img,...coords){
+ if(img.complete&&img.naturalWidth){c.drawImage(img,...coords);return}
+ const ice=img===iceImg
+ c.fillStyle=grad(0,0,W,H,ice?'#152944':'#2c2228','#081224',ice?'#1e3f5e':'#40271b')
+ c.fillRect(0,0,W,H)
+ for(let x=0;x<W;x+=100)line(x,0,x,H,'#91bbff12',2)
+ for(let y=0;y<H;y+=100)line(0,y,W,y,'#91bbff12',2)
+}
 function draw(){
  if(endScreen()){drawEnding();return}
  c.save()
  if(S.finale)focusCamera(S.finale)
  if(S.level>=3)v6Backdrop(S.level)
  else if(S.level===2){station();frostFields()}
- else{c.drawImage(floorImg,-8,-5,W+16,H+10);motes()}
+ else{paintPlate(floorImg,-8,-5,W+16,H+10);motes()}
  if(S.mode==='title'){hangar();c.restore();return}
  if(S.mode==='garage'){drawGarage();c.restore();return}
  c.save();c.translate(S.shakeX,S.shakeY)
