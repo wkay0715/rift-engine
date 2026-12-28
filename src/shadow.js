@@ -1,6 +1,6 @@
 const purple='#c88aff'
-function shadowAttack(aim,manual){
- const a=manual?face(p,mouse):face(p,aim)
+function shadowAttack(aim,manual,cursor=mouse){
+ const a=manual?face(p,cursor):face(p,aim)
  let target=aim
  if(manual){
   const options=b?.kind==='nullwarden'?[b,...b.nodes,...b.mirrors]:b?.segments?[...b.segments.filter(q=>q.hp>0),b]:b?[b,...(b.plates||[])]:S.drones

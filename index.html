@@ -31,7 +31,7 @@ body.touch{
 .touch button:active:not(:disabled){filter:brightness(1.35)}
 .touch button:focus-visible{outline:2px solid white}
 #touchMenu{
- position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
+ position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
  padding:calc(var(--st) + 14px) calc(var(--sr) + 4.4cqw) calc(var(--sb) + 14px) calc(var(--sl) + 4.4cqw);
  background:
   radial-gradient(ellipse at 14% 0%,#0b475558,transparent 56%),
@@ -46,7 +46,13 @@ body.touch{
 .hangarPhone header{margin-bottom:3px}
 .hangarPhone header button{font-size:14px}
 .hangarPhone header .soundKey{display:grid;place-items:center;padding:0;width:44px;color:var(--a)}
-.wordmark{margin-right:auto;position:relative;line-height:1}
+.hangarPhone .soundKey[aria-pressed=false]{color:var(--dim)}
+@container (max-width:500px){
+ .hangarPhone header{gap:5px}
+ .hangarPhone header button{padding-inline:7px;font-size:13px;white-space:nowrap}
+ .hangarPhone [data-do=garage] span{display:none}
+}
+.wordmark{margin-right:auto;position:relative;line-height:1;white-space:nowrap}
 .wordmark strong{
  display:block;transform:skew(-10deg);font-size:clamp(28px,9cqw,42px);font-weight:1000;letter-spacing:.015em;
  color:#f9fdff;text-shadow:0 2px #7893ab
@@ -130,9 +136,9 @@ body.touch{
 }
 
 #device{display:contents}
-.touch #device{position:fixed;display:block;left:0;top:0;container-type:size;
+.touch #device{position:fixed;display:block;left:0;top:0;container-type:size;transform-origin:0 0;
  background:radial-gradient(ellipse at center,#11384e,#081021 64%,#030913)}
-.turned #device{left:100%;transform-origin:0 0;transform:rotate(90deg);
+.turned #device{
  --sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);
  --st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
 .touch #game,.touch #touchMenu{position:absolute}
@@ -172,7 +178,7 @@ body.touch{
  padding:5px 10px;font-size:clamp(12px,1.65cqw,16px);line-height:1.3;pointer-events:none
 }
 #advisory.warning{color:#ffd693;background:#381c13e6}
-#stick,#dash,#counter{
+#stick,#dash,#counter,#attack{
  position:absolute;border-radius:50%;padding:0;touch-action:none;display:grid;place-items:center;
  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none
 }
@@ -188,7 +194,7 @@ body.touch{
  background:radial-gradient(circle at 35% 20%,#73f9ff,#1f9ebc 66%,#144669);
  box-shadow:0 0 0 5px #08182d9c,0 0 18px #05ffff4d;will-change:transform
 }
-#dash,#counter{
+#dash,#counter,#attack{
  right:calc(var(--sr) + var(--gutter));align-content:center;gap:3px;
  width:var(--key);height:var(--key);font-size:clamp(15px,2.2cqw,19px);
  box-shadow:inset 0 0 12px #86f9ff29,0 0 0 4px #07162190
@@ -198,10 +204,20 @@ body.touch{
 #dash span{display:flex;width:53%;gap:4px;margin-top:2px}
 #dash i{height:5px;flex:1;transform:skew(-19deg);background:linear-gradient(to right,var(--a) var(--percent),#001521 var(--percent))}
 #dash.charging{background:#122433df;color:#a1c3cb;border-color:#85abb4}
-#counter{
- bottom:calc(var(--base) + var(--key) + 13px);background:#1d1839de;color:#efdeff;
- border:1.5px solid #bd95fe;font-size:clamp(14px,2cqw,17px);
+#attack,#counter{
+ font-size:clamp(14px,2cqw,17px);
  width:calc(var(--key) * .87);height:calc(var(--key) * .87)
+}
+#attack{
+ bottom:calc(var(--base) + var(--key) * 1.87 + 26px);background:#372316de;color:#fff2d5;
+ border:1.5px solid #ffbd74
+}
+#attack span{font-size:12px;color:#ffc888}
+#attack.aiming{background:#754218;border-color:#fff}
+#attack.aiming:before{content:'';position:absolute;inset:-7px;transform:rotate(var(--angle));
+ clip-path:polygon(92% 40%,100% 50%,92% 60%);background:#ffcd79}
+#counter{
+ bottom:calc(var(--base) + var(--key) + 13px);background:#1d1839de;color:#efdeff;border:1.5px solid #bd95fe
 }
 #counter span{font-size:12px;font-weight:700;color:#ceb6ff}
 #counter.ready{
@@ -225,6 +241,7 @@ body.touch{
 .upright #armor,.upright #target{font-size:clamp(12px,3.35cqw,18px);letter-spacing:0}
 .upright #advisory{bottom:auto;top:calc(var(--fieldEnd) + 6px);font-size:clamp(12px,3.45cqw,17px);max-width:96%}
 .upright #counter{right:calc(var(--sr) + var(--gutter) + var(--key) * .88);bottom:calc(var(--base) + var(--key) * .84)}
+.upright #attack{bottom:calc(var(--base) + var(--key) * 1.24)}
 .upright #dash{bottom:calc(var(--base) + 6px)}
 .upright #stick:after{content:'拖动移动';clip-path:none;inset:auto -10% -28px;height:18px;background:none;text-align:center;
  transform:none;color:#a3bdd6;font-size:12px}
@@ -239,9 +256,17 @@ body.touch{
  .pp-summary .pp-head{flex-wrap:wrap}
  .pp-sound button{min-width:68px}
 }
+@container (max-width:355px){
+ .hangarPhone header{gap:4px}
+ .wordmark strong{font-size:clamp(22px,7.5cqw,26px)}
+ .wordmark small{letter-spacing:.07em}
+}
 @container (max-height:335px){
  #flight{--base:calc(var(--sb) + 9px);--key:60px}
  #advisory{font-size:11px}
+}
+@container (max-height:270px) and (orientation:landscape){
+ #attack{right:calc(var(--sr) + var(--gutter) + var(--key) + 12px);bottom:calc(var(--base) + 6px)}
 }
 @container (max-height:666px) and (orientation:portrait){
  #touchMenu{padding-block:calc(var(--st) + 7px) calc(var(--sb) + 7px)}
@@ -371,6 +396,7 @@ body.touch{
  <div id="advisory"></div>
  <div id="helm">
   <div id="stick" aria-label="拖动摇杆移动"><div id="knob"></div></div>
+  <button type="button" id="attack" aria-label="攻击，按住拖动瞄准，松开自动攻击"><b>攻击</b><span>自动</span></button>
   <button type="button" id="counter" aria-label="反击"><b>反击</b><span>0%</span></button>
   <button type="button" id="dash" aria-label="冲刺吸弹"><svg viewBox="0 0 32 18" fill="currentColor" width="32" height="18"><path d="M0 1h10l7 8-7 8H0l7-8zm14 0h10l7 8-7 8H14l7-8z"/></svg><b>冲刺</b><span><i></i><i></i></span></button>
  </div>
@@ -398,7 +424,9 @@ let c=canvas.getContext('2d',{alpha:false}),scale=1
 let S,p,b,keys=new Set(),mouse={x:-100,y:-100,down:false,seen:false},buttons=[],hover='',muted=false,shaking=true
 // Input lives in game space, regardless of the screen's scale and orientation.
 const stick={id:null,x:0,y:0}
+const touchAim={id:null,x:0,y:0}
 function releaseStick(){stick.id=null;stick.x=stick.y=0}
+function releaseAim(){touchAim.id=null;touchAim.x=touchAim.y=0}
 let audioContext,samplePack
 // Only decode and play regions of the embedded Sound effects recording.
 function unlock(){
@@ -436,7 +464,7 @@ function makeBoss(x=1160,y=306){
  return {x,y,ax:x,life:MAXB,mark:MAXB,phase:1,open:0,clock:0,rot:.1,fan:0,charge:0,kick:0,hit:0,seq:0,next:0,entry:1,lock:null,cuts:0,heading:0,broken:0,priority:null,plates:Array.from({length:6},(_,i)=>({i,plate:true,x,y,hp:PLATE_HP,hit:0}))}
 }
 function reset(mode,rig=0){
- releaseStick()
+ releaseStick();releaseAim()
  S={mode,rig,runId:'',rewardEarned:0,records:[],hazards:[],settled:false,level:1,first:null,shortRun:false,ice:[],lances:[],reflected:0,returned:0,frostTime:0,
   slashes:[],rush:null,jumps:0,closeHits:0,throws:0,scene:'warm',t:0,sim:0,stageTime:0,elapsed:0,wave:1,wait:0,mods:[0,0,0],picks:[],draftTime:0,returnMode:null,clickLock:0,kills:0,absorbed:0,beams:0,damage:0,
   drones:[],shots:[],red:[],missiles:[],salvos:0,missileHits:0,fragments:[],sparks:[],circles:[],ribbons:[],flecks:[],tethers:[],scars:[],echoes:[],labels:[],
@@ -715,7 +743,7 @@ const loadout=[
   detail:l=>'每枚 '+MISSILE_DAMAGE+' 伤害，自动追击目标'}
 ]
 function stopControls(){
- releaseStick()
+ releaseStick();releaseAim()
  keys.clear();mouse.down=false;S.dashBuf=S.beamBuf=0
 }
 function showDraft(){
@@ -1006,8 +1034,8 @@ function fitPoint(x,y){
 
 // shadow
 const purple='#c88aff'
-function shadowAttack(aim,manual){
- const a=manual?face(p,mouse):face(p,aim)
+function shadowAttack(aim,manual,cursor=mouse){
+ const a=manual?face(p,cursor):face(p,aim)
  let target=aim
  if(manual){
   const options=b?.kind==='nullwarden'?[b,...b.nodes,...b.mirrors]:b?.segments?[...b.segments.filter(q=>q.hp>0),b]:b?[b,...(b.plates||[])]:S.drones
@@ -1233,9 +1261,12 @@ function drive(dt){
   dx=stick.x;dy=stick.y;l=hypot(dx,dy)
   p.fx=dx/l;p.fy=dy/l
  }else if(l){dx/=l;dy/=l;p.fx=dx;p.fy=dy}
- let aim=closest(),manual=mouse.down&&!S.beam
+ // A dragged attack key aims relative to the pilot, even while moving.
+ const aiming=touchAim.x!==0||touchAim.y!==0
+ const cursor=aiming?{x:p.x+W*touchAim.x,y:p.y+W*touchAim.y}:mouse
+ let aim=closest(),manual=(aiming||mouse.down)&&!S.beam
  if(!manual&&!S.beam&&b?.priority&&aim===b&&dist(p,b.priority)>105)aim=b.priority
- let angle=manual?face(p,mouse):aim?face(p,aim):b?face(p,b):p.angle
+ let angle=manual?face(p,cursor):aim?face(p,aim):b?face(p,b):p.angle
  p.angle+=diff(angle,p.angle)*(1-Math.exp(-31*dt))
  p.angle=atan2(sin(p.angle),cos(p.angle))
  p.legs+=diff(l?atan2(dy,dx):angle,p.legs)*dt*9
@@ -1300,13 +1331,13 @@ function drive(dt){
  if(S.scene==='finish')return
  p.fire-=dt
  if((aim||manual)&&inFight()&&p.fire<=0&&!S.beam){
-  if(S.rig){shadowAttack(aim,manual);return}
+  if(S.rig){shadowAttack(aim,manual,cursor);return}
   p.fire=.0875
   let i=p.gun;p.gun=1-i;p.recoil[i]=1
   let a=p.angle,off=i?15:-15
   let x=p.x+cos(a)*56-sin(a)*off,y=p.y+sin(a)*56+cos(a)*off
-  let dir=manual?face({x,y},mouse):face({x,y},aim)
-  if(manual&&dist(p,mouse)<60)dir=angle
+  let dir=manual?face({x,y},cursor):face({x,y},aim)
+  if(manual&&dist(p,cursor)<60)dir=angle
   if(!manual&&abs(diff(a,angle))>.55){p.fire=.02;return}
   S.shots.push({x,y,a:dir,t:.94,target:manual?null:aim})
   pop(x,y,32,'cyan',.089);S.fired++;if(!i)sound('shot',.82,rnd(.91,1.1))
@@ -2263,7 +2294,8 @@ function paintPlate(img,...coords){
 function draw(){
  if(endScreen()){drawEnding();return}
  c.save()
- if(S.finale)focusCamera(S.finale)
+ // Keep the full arena visible under the phone controls through the explosion.
+ if(S.finale&&!touchMode)focusCamera(S.finale)
  if(S.level>=3)v6Backdrop(S.level)
  else if(S.level===2){station();frostFields()}
  else{paintPlate(floorImg,-8,-5,W+16,H+10);motes()}
@@ -4744,7 +4776,7 @@ function syncScore(){
 }
 function toggleMusic(){
  if(score.failed){score.id=-1;score.failed=muted=musicOff=false}
- else if(!audioContext||muted){muted=false;musicOff=false}
+ else if(muted){muted=false;musicOff=false}
  else musicOff=!musicOff
  if(S.mode!=='pause')unlock()
  mixScore()
@@ -4759,7 +4791,7 @@ function nowPlaying(){
   const h=audible?5+16*sq(sin(S.t*4.3+i*2.17)):4
   line(113+5*i,859-h/2,113+5*i,859+h/2,f,2.7)
  }
- const hint=score.failed?'音乐载入失败，点击重试':audible?'正在播放   '+cueNames[0]:muted?'取消静音':musicOff?'开启音乐':score.request?'音乐载入中…':'点击播放音乐'
+ const hint=score.failed?'音乐载入失败，点击重试':audible?'正在播放   '+cueNames[0]:muted?'取消静音':musicOff?'音乐已关 · 点击开启':score.request?'音乐载入中…':'音乐已开 · 操作后播放'
  txt(hint,154,865,17,'#d7eaf5','left')
  txt('L',366,865,16,f)
 }
@@ -5075,8 +5107,9 @@ const touchQuery=matchMedia('(pointer: coarse)')
 const phoneMenu=document.getElementById('touchMenu'),flight=document.getElementById('flight')
 const joy=document.getElementById('stick'),knob=document.getElementById('knob')
 const dashKey=document.getElementById('dash'),counterKey=document.getElementById('counter')
+const attackKey=document.getElementById('attack')
 const reportControls=document.getElementById('reportControls')
-let touchMode=false,menuStamp='',menuMode='',arenaState='',stickRect=null
+let touchMode=false,menuStamp='',menuMode='',arenaState=''
 let landscape=false,turned=false
 const device=document.getElementById('device')
 const screenButton=()=>'<button type="button" data-do="wide">'+(landscape?'退出横屏':'横屏')+'</button>'
@@ -5107,24 +5140,53 @@ document.addEventListener('fullscreenchange',()=>{
  else phoneLayout()
 })
 function phoneLayout(){
+ const wasTouch=touchMode
  touchMode=touchQuery.matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches)
- turned=touchMode&&landscape&&innerHeight>innerWidth
- const w=turned?innerHeight:innerWidth,h=turned?innerWidth:innerHeight
  document.body.classList.toggle('touch',touchMode)
- document.body.classList.toggle('turned',turned)
- releaseStick()
- knob.style.transform=''
- mouse.seen=mouse.down=false
- menuStamp=arenaState=''
+ if(wasTouch!==touchMode){
+  releaseStick();releaseAim()
+  mouse.seen=mouse.down=false
+  menuStamp=arenaState=''
+ }
  still=null
  requestPlates()
  if(!touchMode){
+  turned=false
+  document.body.classList.remove('turned','upright','tallPhone','returning')
+  device.removeAttribute('style')
   flight.hidden=phoneMenu.hidden=reportControls.hidden=true
   canvas.removeAttribute('style')
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   c.setTransform(1,0,0,1,0,0)
   return
  }
+ fitPhone(true)
+}
+// The fixed layer is positioned in layout-viewport pixels. Anchor its origin
+// to the visible rectangle and undo page zoom once for BOTH arena and HUD.
+let fittedView=null
+function fitPhone(force=false){
+ if(!touchMode)return
+ const v=window.visualViewport
+ const zoom=v?.scale||1,vw=v?.width||innerWidth,vh=v?.height||innerHeight
+ if(!vw||!vh)return
+ const x=v?.offsetLeft||0,topEdge=v?.offsetTop||0
+ // During a pinch, the compositor may change the viewport before a resize
+ // notification arrives. Check again at draw time, with no writes if stable.
+ if(force!==true&&fittedView&&zoom===fittedView.zoom&&vw===fittedView.vw&&vh===fittedView.vh&&
+    x===fittedView.x&&topEdge===fittedView.topEdge)return
+ fittedView={zoom,vw,vh,x,topEdge}
+ const widthPx=vw*zoom,heightPx=vh*zoom
+ const rotate=landscape&&heightPx>widthPx
+ if(turned!==rotate){
+  turned=rotate
+  document.body.classList.toggle('turned',turned)
+  releaseStick();releaseAim()
+ }
+ const w=turned?heightPx:widthPx,h=turned?widthPx:heightPx
+ device.style.left=(x+(turned?vw:0))+'px'
+ device.style.top=topEdge+'px'
+ device.style.transform='scale('+(1/zoom)+')'+(turned?' rotate(90deg)':'')
  device.style.width=w+'px';device.style.height=h+'px'
  const css=getComputedStyle(device)
  const inset=name=>parseFloat(css.getPropertyValue('--'+name))||0
@@ -5149,6 +5211,7 @@ function phoneLayout(){
 }
 function phoneHome(){
  const saved=profile.campaign||profile.practice
+ const musicOn=!musicOff&&!muted
  const pilots=['白隼','幽影'].map((name,i)=>`<button type="button" data-do="rig${i}" aria-pressed="${S.rig===i}" class="rigCard">
    <canvas width="480" height="268" aria-hidden="true"></canvas>
    <span><strong>${name}</strong><small>${i?'近战 · 双刃':'远程 · 双炮'}</small></span>
@@ -5160,13 +5223,19 @@ function phoneHome(){
   <header>
    <div class="wordmark"><strong>裂隙引擎</strong><small>V7　/　五境远征</small></div>
    ${screenButton()}
+   <button type="button" class="soundKey" aria-label="${musicOn?'关闭音乐':'开启音乐'}" aria-pressed="${musicOn}" data-do="music">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M8 18V6l12-3v12M8 10l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="17" cy="15" rx="3" ry="2.5" fill="currentColor"/>
+     ${musicOn?'':'<path d="M2 2l20 20" stroke="#0d1d30" stroke-width="5"/><path d="M2 2l20 20"/>'}
+    </svg>
+   </button>
    <button type="button" class="soundKey" aria-label="${muted?'开启声音':'静音'}" data-do="sound">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
      <path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/>
      <path d="${muted?'M16 9l6 6m0-6-6 6':'M16 8q3 4 0 8m3-11q6 7 0 14'}"/>
     </svg>
    </button>
-   <button type="button" data-do="garage">机甲车库</button>
+   <button type="button" data-do="garage" aria-label="机甲车库"><span>机甲</span>车库</button>
   </header>
   <div class="pickRig">
    <div class="subHead">选择机甲<small>${storageOK?'资源　'+profile.credits:'本页临时进度'}</small></div>
@@ -5178,7 +5247,7 @@ function phoneHome(){
    <div class="subHead">单关挑战<small>首领战绩　${wonCount()} / 5</small></div>
    ${stages}
   </div>
-  <footer>左手摇杆移动　·　右手冲刺吸弹　·　满能反击</footer>
+  <footer>摇杆移动　·　拖动攻击瞄准　·　冲刺吸弹　·　满能反击</footer>
  </section>`
 }
 function pilotThumb(sheet,i){
@@ -5202,7 +5271,7 @@ function tapMenu(e){
  if(!button||button.disabled)return
  const action=button.dataset.do
  if(action==='wide'){toggleLandscape();return}
- if(action==='pause'){pause();return}
+ if(action==='pause'){if(S.mode==='play')pause();return}
  if(action==='sound'){
   muted=!muted
   if(muted)quitAudio()
@@ -5230,6 +5299,16 @@ function tapMenu(e){
  if(action==='restart')menuAction('KeyR')
 }
 for(const el of [phoneMenu,flight,reportControls])el.addEventListener('click',tapMenu)
+// Chrome can suppress click just after a pinch or a multi-finger release.
+// Accept a touch released on Pause itself and keep click for other inputs.
+const pauseKey=flight.querySelector('[data-do=pause]')
+pauseKey.addEventListener('pointerup',e=>{
+ if(e.pointerType==='touch'&&S.mode==='play'&&pauseKey.contains(document.elementFromPoint(e.clientX,e.clientY)))pause()
+})
+// Some mobile browsers issue native gesture events even over captured pointers.
+for(const name of ['gesturestart','gesturechange'])device.addEventListener(name,e=>{
+ if(touchMode&&e.cancelable)e.preventDefault()
+},{passive:false})
 function phoneEnd(){
  const e=S.epilogue
  if(!e.skipped)return '<button type="button" data-do="skip">查看战报　›</button>'
@@ -5243,7 +5322,7 @@ function syncPhone(){
  if(arenaState!==scene){
   arenaState=scene
   requestPlates()
-  releaseStick()
+  releaseStick();releaseAim()
   knob.style.transform=''
   canvas.style.visibility=play||ending?'visible':'hidden'
   phoneMenu.hidden=play||ending
@@ -5253,7 +5332,7 @@ function syncPhone(){
   menuStamp=''
  }
  if(play){updateInstruments();return true}
- const stamp=[scene,S.rig,S.level,S.picks.length,S.draftTime>=.32,profile.updated,saveNoticeText,muted,musicOff,S.epilogue?.skipped,S.epilogue?.note].join('|')
+ const stamp=[scene,landscape,S.rig,S.level,S.picks.length,S.draftTime>=.32,profile.updated,saveNoticeText,muted,musicOff,S.epilogue?.skipped,S.epilogue?.note].join('|')
  if(stamp!==menuStamp){
   menuStamp=stamp
   if(ending)reportControls.innerHTML=phoneEnd()
@@ -5267,7 +5346,7 @@ function syncPhone(){
  return !!ending
 }
 const armorReadout=document.getElementById('armor'),targetReadout=document.getElementById('target')
-const advisory=document.getElementById('advisory'),energyReadout=counterKey.querySelector('span')
+const advisory=document.getElementById('advisory'),energyReadout=counterKey.querySelector('span'),aimReadout=attackKey.querySelector('span')
 const charges=dashKey.querySelectorAll('i')
 function putText(el,value){if(el.textContent!==value)el.textContent=value}
 function hintForTouch(){
@@ -5275,7 +5354,7 @@ function hintForTouch(){
  if(S.scene==='wreck')return '装甲损毁'
  if(b?.lock)return '日冕切割　离开红带，冲刺吸弹'
  if(S.lances.some(q=>!q.back))return '冰矛来袭　松开摇杆，命中前点冲刺反弹'
- if(S.level===1&&S.scene==='warm'&&S.wave===1&&S.stageTime<5.3)return '自动开火　左手拖摇杆，右手点冲刺吸弹'
+ if(S.level===1&&S.scene==='warm'&&S.wave===1&&S.stageTime<5.3)return '自动开火，拖动攻击键可手动瞄准'
  const info=S.level>=3?newHint():S.level===2?coldHint():S.adv>0?S.advice:
   S.scene==='entry'?'击破月甲，削弱核心':'冲刺吸收红弹，满能反击回血'
  return info.replace('按 E 或鼠标右键反击','点反击').replace('按空格','点冲刺')
@@ -5297,6 +5376,9 @@ function updateInstruments(){
  putText(advisory,hintForTouch())
  advisory.classList.toggle('warning',!!(b?.lock||b?.riftPulse||S.hazards.length||S.lances.some(q=>!q.back)))
  if(stick.id===null&&knob.style.transform)knob.style.transform=''
+ const aiming=!!(touchAim.x||touchAim.y)
+ attackKey.classList.toggle('aiming',aiming)
+ putText(aimReadout,aiming?'手动':touchAim.id===null?'自动':'拖动')
  const ready=p.energy>=100
  counterKey.classList.toggle('ready',ready)
  putText(energyReadout,ready?(S.rig?'突进斩':'光炮'):floor(p.energy)+'%')
@@ -5306,22 +5388,26 @@ function updateInstruments(){
 function canSteer(){
  return touchMode&&S.mode==='play'&&S.scene!=='finish'&&S.scene!=='wreck'
 }
+// Use current bounds rather than a rectangle cached before a resize or pan.
+function controlVector(el,e){
+ const r=el.getBoundingClientRect()
+ const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
+ return turned?{x:y,y:-x}:{x,y}
+}
 function tilt(e){
  if(e.pointerId!==stick.id||!canSteer())return
- const r=stickRect,x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
- const dx=turned?y:x,dy=turned?-x:y
+ const {x:dx,y:dy}=controlVector(joy,e)
  const distance=hypot(dx,dy)||.001
- const radius=r.width*.31
+ const radius=.31
  const speed=clamp((distance/radius-.12)/.88)
  stick.x=dx/distance*speed;stick.y=dy/distance*speed
- const k=min(1,radius/distance)
+ const k=min(1,radius/distance)*joy.offsetWidth
  knob.style.transform='translate('+dx*k+'px,'+dy*k+'px)'
 }
 joy.addEventListener('pointerdown',e=>{
  if(!canSteer()||stick.id!==null)return
  e.preventDefault()
  joy.setPointerCapture(e.pointerId)
- stickRect=joy.getBoundingClientRect()
  stick.id=e.pointerId
  mouse.seen=mouse.down=false
  tilt(e)
@@ -5329,6 +5415,26 @@ joy.addEventListener('pointerdown',e=>{
 joy.addEventListener('pointermove',tilt)
 for(const name of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(name,e=>{
  if(e.pointerId===stick.id){releaseStick();knob.style.transform=''}
+})
+let aimStart
+attackKey.addEventListener('pointerdown',e=>{
+ if(!canSteer()||touchAim.id!==null)return
+ e.preventDefault()
+ attackKey.setPointerCapture(e.pointerId)
+ touchAim.id=e.pointerId
+ aimStart=controlVector(attackKey,e)
+})
+attackKey.addEventListener('pointermove',e=>{
+ if(e.pointerId!==touchAim.id||!canSteer())return
+ const pos=controlVector(attackKey,e)
+ const dx=pos.x-aimStart.x,dy=pos.y-aimStart.y,length=hypot(dx,dy)
+ // Small thumb movements should keep target lock.
+ touchAim.x=length>.12?dx/length:0
+ touchAim.y=length>.12?dy/length:0
+ attackKey.style.setProperty('--angle',atan2(dy,dx)+'rad')
+})
+for(const name of ['pointerup','pointercancel','lostpointercapture'])attackKey.addEventListener(name,e=>{
+ if(e.pointerId===touchAim.id)releaseAim()
 })
 function pressSkill(button){
  if(!canSteer())return
@@ -5403,9 +5509,18 @@ onkeydown=e=>{
 }
 onkeyup=e=>keys.delete(e.code)
 onblur=pause
-function refocus(){if(audioContext&&S.mode!=='pause'&&!document.hidden)unlock()}
+function refocus(){if(S&&S.mode!=='pause'&&!document.hidden)unlock()}
 onfocus=refocus
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else refocus()})
+// A browser may suspend Web Audio until a trusted input. Touch pointerup
+// precedes the fullscreen request, which may consume that activation.
+function resumeOnInput(e){
+ if(!S||S.mode==='pause'||muted||musicOff||audioContext?.state==='running')return
+ if(e.code==='KeyL'||e.code==='KeyM'||e.target.closest?.('[data-do="music"],[data-do="sound"]'))return
+ unlock()
+}
+window.addEventListener('pointerup',resumeOnInput,true)
+window.addEventListener('keydown',resumeOnInput,true)
 oncontextmenu=e=>e.preventDefault()
 function pointer(e){
  if(touchMode&&e.pointerType!=='mouse')return
@@ -5457,6 +5572,7 @@ function frame(time){
  if(final&&document.hasFocus()&&!document.hidden)advanceEnding(dt)
  syncScore()
  if(touchMode){
+  if(S.mode==='play')fitPhone()
   // Menus and readouts use real buttons. Skip drawing the arena behind them.
   if(syncPhone()&&time-lastTouchDraw>=15){
    draw()
@@ -5484,10 +5600,15 @@ function boot(){
  createModels();makeIceArt()
  phoneLayout()
  window.addEventListener('resize',phoneLayout)
+ window.visualViewport?.addEventListener('resize',fitPhone)
+ window.visualViewport?.addEventListener('scroll',fitPhone)
  touchQuery.addEventListener('change',phoneLayout)
  if(touchMode)syncPhone()
  else draw()
  document.querySelector('#loading').remove()
+ // Start the menu cue without blocking the first paint or waiting for a click.
+ unlock()
+ syncScore()
  requestAnimationFrame(frame)
 }
 // For self-contained files keep the first paint deterministic. For Pages the

@@ -64,7 +64,7 @@ function syncScore(){
 }
 function toggleMusic(){
  if(score.failed){score.id=-1;score.failed=muted=musicOff=false}
- else if(!audioContext||muted){muted=false;musicOff=false}
+ else if(muted){muted=false;musicOff=false}
  else musicOff=!musicOff
  if(S.mode!=='pause')unlock()
  mixScore()
@@ -79,7 +79,7 @@ function nowPlaying(){
   const h=audible?5+16*sq(sin(S.t*4.3+i*2.17)):4
   line(113+5*i,859-h/2,113+5*i,859+h/2,f,2.7)
  }
- const hint=score.failed?'音乐载入失败，点击重试':audible?'正在播放   '+cueNames[0]:muted?'取消静音':musicOff?'开启音乐':score.request?'音乐载入中…':'点击播放音乐'
+ const hint=score.failed?'音乐载入失败，点击重试':audible?'正在播放   '+cueNames[0]:muted?'取消静音':musicOff?'音乐已关 · 点击开启':score.request?'音乐载入中…':'音乐已开 · 操作后播放'
  txt(hint,154,865,17,'#d7eaf5','left')
  txt('L',366,865,16,f)
 }

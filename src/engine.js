@@ -11,7 +11,9 @@ let c=canvas.getContext('2d',{alpha:false}),scale=1
 let S,p,b,keys=new Set(),mouse={x:-100,y:-100,down:false,seen:false},buttons=[],hover='',muted=false,shaking=true
 // Input lives in game space, regardless of the screen's scale and orientation.
 const stick={id:null,x:0,y:0}
+const touchAim={id:null,x:0,y:0}
 function releaseStick(){stick.id=null;stick.x=stick.y=0}
+function releaseAim(){touchAim.id=null;touchAim.x=touchAim.y=0}
 let audioContext,samplePack
 // Only decode and play regions of the embedded Sound effects recording.
 function unlock(){
@@ -49,7 +51,7 @@ function makeBoss(x=1160,y=306){
  return {x,y,ax:x,life:MAXB,mark:MAXB,phase:1,open:0,clock:0,rot:.1,fan:0,charge:0,kick:0,hit:0,seq:0,next:0,entry:1,lock:null,cuts:0,heading:0,broken:0,priority:null,plates:Array.from({length:6},(_,i)=>({i,plate:true,x,y,hp:PLATE_HP,hit:0}))}
 }
 function reset(mode,rig=0){
- releaseStick()
+ releaseStick();releaseAim()
  S={mode,rig,runId:'',rewardEarned:0,records:[],hazards:[],settled:false,level:1,first:null,shortRun:false,ice:[],lances:[],reflected:0,returned:0,frostTime:0,
   slashes:[],rush:null,jumps:0,closeHits:0,throws:0,scene:'warm',t:0,sim:0,stageTime:0,elapsed:0,wave:1,wait:0,mods:[0,0,0],picks:[],draftTime:0,returnMode:null,clickLock:0,kills:0,absorbed:0,beams:0,damage:0,
   drones:[],shots:[],red:[],missiles:[],salvos:0,missileHits:0,fragments:[],sparks:[],circles:[],ribbons:[],flecks:[],tethers:[],scars:[],echoes:[],labels:[],

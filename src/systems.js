@@ -12,7 +12,7 @@ const loadout=[
   detail:l=>'每枚 '+MISSILE_DAMAGE+' 伤害，自动追击目标'}
 ]
 function stopControls(){
- releaseStick()
+ releaseStick();releaseAim()
  keys.clear();mouse.down=false;S.dashBuf=S.beamBuf=0
 }
 function showDraft(){

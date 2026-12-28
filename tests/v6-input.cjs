@@ -10,10 +10,12 @@ async function menu(browser){
    await page.evaluate(()=>syncScore())
    await page.waitForFunction(n=>score.id===n&&score.node?.buffer&&score.bus&&score.node.loop===true&&!score.failed,id,{polling:35,timeout:7000})
   }
-  await page.mouse.click(161,853)
   await music(0)
-  await key('l');assert.equal(await page.evaluate(()=>score.level),0)
+  assert.equal(await page.evaluate(()=>!musicOff&&!muted&&score.level>0),true)
+  await page.mouse.click(161,853)
+  assert.equal(await page.evaluate(()=>musicOff&&!muted&&score.level===0),true)
   await key('l');assert.equal(await page.evaluate(()=>score.level>0),true)
+  await wait(page,()=>audioContext.state==='running')
   const cards=await page.evaluate(()=>launchButtons.filter(([,x,y])=>y>600).sort((a,b)=>a[1]-b[1]))
   assert.equal(cards.length,6,'Expected one campaign button plus five independent level buttons')
   const [,left,top,width,height]=cards[0]

@@ -41,13 +41,27 @@ async function check(browser){
  }
  await page.goto(origin)
  await checkStages()
- assert.deepEqual(requests,[],'phone menu must work before any extra asset downloads')
- await tap('rig1');await tap('garage')
+ await wait(()=>score.id===0&&score.node&&score.level>0&&!musicOff&&!muted)
+ assert.deepEqual(requests,['menu.mp3'],'Only the default menu music may load on the phone title screen')
+ const musicKey=page.locator('#touchMenu [data-do=music]')
+ assert.equal(await musicKey.getAttribute('aria-pressed'),'true')
+ await tap('rig1')
+ await wait(()=>audioContext.state==='running'&&S.rig===1)
+ await tap('music')
+ await wait(()=>musicOff&&!muted&&score.level===0)
+ await page.locator('#touchMenu [data-do=music][aria-pressed=false]').waitFor({state:'visible'})
+ await tap('music')
+ await wait(()=>!musicOff&&score.level>0)
+ await tap('garage')
  await wait(()=>S.mode==='garage'&&S.rig===1)
  await tap('rig0');await tap('home')
  await page.setViewportSize({width:320,height:568})
  await wait(()=>device.offsetWidth===320)
  await checkStages()
+ assert(await page.locator('.wordmark strong').evaluate(el=>{
+  const title=el.getBoundingClientRect(),next=document.querySelector('header [data-do=wide]').getBoundingClientRect()
+  return title.height<parseFloat(getComputedStyle(el).fontSize)*1.5&&title.right<=next.left
+ }),'Title should stay on one line beside the phone audio controls')
  await page.setViewportSize(portrait)
  await wait(()=>device.offsetWidth===390)
  await tap('start')
@@ -99,8 +113,48 @@ async function check(browser){
  await send('touchStart',rotated)
  await send('touchMove',{...rotated,y:rotated.y+40})
  await wait(()=>stick.x>.9&&p.x>360&&Math.abs(stick.y)<.1)
+ // An embedded browser may zoom or pan its visual viewport without resizing
+ // the layout viewport. The same finger must keep steering through the change.
+ const zoom=pageScaleFactor=>cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor})
+ await zoom(1.8)
+ await wait(()=>visualViewport.scale>1.7&&Math.abs(device.getBoundingClientRect().width-visualViewport.width)<.1)
+ assert(await page.evaluate(()=>stick.id!==null&&stick.x>.9))
  await send('touchEnd')
- await tap('pause');await tap('wide')
+ await cdp.send('Input.synthesizePinchGesture',{x:125,y:315,scaleFactor:1.25,gestureSourceType:'mouse',relativeSpeed:600})
+ await wait(()=>{
+  const v=visualViewport,r=device.getBoundingClientRect()
+  return v.offsetLeft>0&&v.offsetTop>0&&Math.abs(r.x-v.offsetLeft)<.1&&Math.abs(r.y-v.offsetTop)<.1
+ })
+ // CDP touch points are relative to the visual viewport in CSS pixels.
+ const targets=await page.evaluate(()=>{
+  const v=visualViewport,result={}
+  for(const id of ['game','stick','dash','attack','counter']){
+   const r=document.getElementById(id).getBoundingClientRect()
+   const x=r.left-v.offsetLeft,y=r.top-v.offsetTop
+   if(x<-.1||y<-.1||x+r.width>v.width+.1||y+r.height>v.height+.1||r.width*v.scale<44)throw Error(id+' is clipped')
+   result[id]={x:x+r.width/2,y:y+r.height/2,w:r.width}
+  }
+  return result
+ })
+ const {stick:move,attack:fire}=targets
+ const steer={id:1,x:move.x,y:move.y+move.w*.35}
+ await send('touchStart',steer)
+ await send('touchStart',steer,{id:2,x:fire.x,y:fire.y})
+ await send('touchMove',steer,{id:2,x:fire.x+fire.w*.4,y:fire.y})
+ await wait(()=>stick.x>.9&&touchAim.y<-.95&&S.shots.some(s=>!s.target&&Math.sin(s.a)<-.95))
+ await send('touchEnd')
+ await wait(()=>stick.id===null&&touchAim.id===null&&S.shots.at(-1)?.target)
+ await zoom(1)
+ await wait(()=>{
+  const v=visualViewport,r=device.getBoundingClientRect()
+  return v.scale===1&&!v.offsetTop&&!v.offsetLeft&&Math.abs(r.left)<.1&&Math.abs(r.top)<.1&&
+    Math.abs(r.width-innerWidth)<.1&&Math.abs(r.height-innerHeight)<.1
+ })
+ // Let the compositor present the reset viewport before the next touch.
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+ await tap('pause')
+ await wait(()=>S.mode==='pause'&&!phoneMenu.hidden)
+ await tap('wide')
  await wait(()=>!turned&&S.mode==='pause')
  await tap('resume')
  await wait(()=>S.mode==='play'&&S.level===5)

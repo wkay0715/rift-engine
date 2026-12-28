@@ -131,7 +131,8 @@ function paintPlate(img,...coords){
 function draw(){
  if(endScreen()){drawEnding();return}
  c.save()
- if(S.finale)focusCamera(S.finale)
+ // Keep the full arena visible under the phone controls through the explosion.
+ if(S.finale&&!touchMode)focusCamera(S.finale)
  if(S.level>=3)v6Backdrop(S.level)
  else if(S.level===2){station();frostFields()}
  else{paintPlate(floorImg,-8,-5,W+16,H+10);motes()}

@@ -80,9 +80,12 @@ function drive(dt){
   dx=stick.x;dy=stick.y;l=hypot(dx,dy)
   p.fx=dx/l;p.fy=dy/l
  }else if(l){dx/=l;dy/=l;p.fx=dx;p.fy=dy}
- let aim=closest(),manual=mouse.down&&!S.beam
+ // A dragged attack key aims relative to the pilot, even while moving.
+ const aiming=touchAim.x!==0||touchAim.y!==0
+ const cursor=aiming?{x:p.x+W*touchAim.x,y:p.y+W*touchAim.y}:mouse
+ let aim=closest(),manual=(aiming||mouse.down)&&!S.beam
  if(!manual&&!S.beam&&b?.priority&&aim===b&&dist(p,b.priority)>105)aim=b.priority
- let angle=manual?face(p,mouse):aim?face(p,aim):b?face(p,b):p.angle
+ let angle=manual?face(p,cursor):aim?face(p,aim):b?face(p,b):p.angle
  p.angle+=diff(angle,p.angle)*(1-Math.exp(-31*dt))
  p.angle=atan2(sin(p.angle),cos(p.angle))
  p.legs+=diff(l?atan2(dy,dx):angle,p.legs)*dt*9
@@ -147,13 +150,13 @@ function drive(dt){
  if(S.scene==='finish')return
  p.fire-=dt
  if((aim||manual)&&inFight()&&p.fire<=0&&!S.beam){
-  if(S.rig){shadowAttack(aim,manual);return}
+  if(S.rig){shadowAttack(aim,manual,cursor);return}
   p.fire=.0875
   let i=p.gun;p.gun=1-i;p.recoil[i]=1
   let a=p.angle,off=i?15:-15
   let x=p.x+cos(a)*56-sin(a)*off,y=p.y+sin(a)*56+cos(a)*off
-  let dir=manual?face({x,y},mouse):face({x,y},aim)
-  if(manual&&dist(p,mouse)<60)dir=angle
+  let dir=manual?face({x,y},cursor):face({x,y},aim)
+  if(manual&&dist(p,cursor)<60)dir=angle
   if(!manual&&abs(diff(a,angle))>.55){p.fire=.02;return}
   S.shots.push({x,y,a:dir,t:.94,target:manual?null:aim})
   pop(x,y,32,'cyan',.089);S.fired++;if(!i)sound('shot',.82,rnd(.91,1.1))

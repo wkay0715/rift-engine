@@ -58,9 +58,18 @@ onkeydown=e=>{
 }
 onkeyup=e=>keys.delete(e.code)
 onblur=pause
-function refocus(){if(audioContext&&S.mode!=='pause'&&!document.hidden)unlock()}
+function refocus(){if(S&&S.mode!=='pause'&&!document.hidden)unlock()}
 onfocus=refocus
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else refocus()})
+// A browser may suspend Web Audio until a trusted input. Touch pointerup
+// precedes the fullscreen request, which may consume that activation.
+function resumeOnInput(e){
+ if(!S||S.mode==='pause'||muted||musicOff||audioContext?.state==='running')return
+ if(e.code==='KeyL'||e.code==='KeyM'||e.target.closest?.('[data-do="music"],[data-do="sound"]'))return
+ unlock()
+}
+window.addEventListener('pointerup',resumeOnInput,true)
+window.addEventListener('keydown',resumeOnInput,true)
 oncontextmenu=e=>e.preventDefault()
 function pointer(e){
  if(touchMode&&e.pointerType!=='mouse')return
@@ -112,6 +121,7 @@ function frame(time){
  if(final&&document.hasFocus()&&!document.hidden)advanceEnding(dt)
  syncScore()
  if(touchMode){
+  if(S.mode==='play')fitPhone()
   // Menus and readouts use real buttons. Skip drawing the arena behind them.
   if(syncPhone()&&time-lastTouchDraw>=15){
    draw()
@@ -139,10 +149,15 @@ function boot(){
  createModels();makeIceArt()
  phoneLayout()
  window.addEventListener('resize',phoneLayout)
+ window.visualViewport?.addEventListener('resize',fitPhone)
+ window.visualViewport?.addEventListener('scroll',fitPhone)
  touchQuery.addEventListener('change',phoneLayout)
  if(touchMode)syncPhone()
  else draw()
  document.querySelector('#loading').remove()
+ // Start the menu cue without blocking the first paint or waiting for a click.
+ unlock()
+ syncScore()
  requestAnimationFrame(frame)
 }
 // For self-contained files keep the first paint deterministic. For Pages the
